@@ -1,0 +1,150 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { PublicCourse } from "@/types/course";
+import {
+  AIX_TYPES,
+  EMPTY_FILTERS,
+  LEVELS,
+  STATUSES,
+  courseStats,
+  filterCourses,
+  semesterLabel,
+  statusShort,
+  uniqueSorted,
+  type CourseFilters,
+} from "@/lib/courseUtils";
+import CourseCard from "./CourseCard";
+import PrintButton from "./PrintButton";
+import PrintGuidebook from "./PrintGuidebook";
+import Link from "next/link";
+import { SITE } from "@/lib/site";
+
+export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
+  const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
+  const filtered = useMemo(() => filterCourses(courses, filters), [courses, filters]);
+  const stats = courseStats(courses);
+  const isFiltered = Object.values(filters).some(Boolean);
+
+  const colleges = uniqueSorted(courses.map((c) => c.course_info.college));
+  const semesters = uniqueSorted(courses.map((c) => c.course_info.scheduled_sem));
+  const set = (k: keyof CourseFilters) => (v: string) => setFilters((f) => ({ ...f, [k]: v }));
+
+  return (
+    <>
+      <div className="print:hidden">
+        {/* 히어로 헤더 */}
+        <header className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-800 text-white">
+          <div className="mx-auto max-w-6xl px-5 pb-10 pt-6">
+            <nav className="flex items-center justify-between">
+              <p className="text-sm font-semibold tracking-wide text-blue-100">
+                {SITE.university} <span className="text-amber-300">{SITE.name}</span>
+              </p>
+              <div className="flex items-center gap-2">
+                <PrintButton label="A4 가이드북 인쇄" />
+                <Link
+                  href="/admin"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-blue-100 ring-1 ring-blue-300/40 hover:bg-white/10"
+                >
+                  관리자
+                </Link>
+              </div>
+            </nav>
+            <h1 className="mt-8 text-3xl font-extrabold leading-tight sm:text-4xl">AI-X 교과목 가이드</h1>
+            <p className="mt-2 max-w-2xl text-blue-100">
+              국립대학육성사업으로 개발·인증된 경상국립대학교 AI-X 교과목을 탐색하고, A4 가이드북으로 바로 인쇄하세요.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Stat label="누적 교과목" value={stats.total} />
+              <Stat label="참여 단과대학" value={stats.colleges} />
+              <Stat label="디지털 배지 연계" value={stats.badges} />
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-5 py-6">
+          {/* 필터 바 */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <input
+              type="search"
+              value={filters.query}
+              onChange={(e) => set("query")(e.target.value)}
+              placeholder="교과목명, 학과, 교수명, 키워드로 검색"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+            <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
+              <Select label="단과대학" value={filters.college} onChange={set("college")} options={colleges.map((c) => [c, c])} />
+              <Select label="AI-X 유형" value={filters.aixType} onChange={set("aixType")} options={AIX_TYPES.map((t) => [t, t])} />
+              <Select label="목표 역량 수준" value={filters.level} onChange={set("level")} options={LEVELS.map((l) => [l, l])} />
+              <Select label="운영 상태" value={filters.status} onChange={set("status")} options={STATUSES.map((s) => [s, statusShort(s)])} />
+              <Select label="개설 학기" value={filters.semester} onChange={set("semester")} options={semesters.map((s) => [s, semesterLabel(s)])} />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
+              <span>
+                <b className="text-slate-900">{filtered.length}</b>개 교과목
+                {isFiltered && " (필터 적용됨 · 인쇄 시 이 목록만 수록)"}
+              </span>
+              {isFiltered && (
+                <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="font-medium text-blue-700 hover:underline">
+                  필터 초기화
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* 카드 그리드 */}
+          {filtered.length ? (
+            <section className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((c) => (
+                <CourseCard key={c.id} course={c} />
+              ))}
+            </section>
+          ) : (
+            <p className="mt-16 text-center text-slate-500">조건에 맞는 교과목이 없습니다.</p>
+          )}
+        </main>
+      </div>
+
+      <PrintGuidebook courses={filtered} filtered={isFiltered} />
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl bg-white/10 px-4 py-2 ring-1 ring-white/20">
+      <p className="text-xs text-blue-200">{label}</p>
+      <p className="text-2xl font-bold">{value}</p>
+    </div>
+  );
+}
+
+function Select({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: Array<[string, string]>;
+}) {
+  return (
+    <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
+      >
+        <option value="">전체</option>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
