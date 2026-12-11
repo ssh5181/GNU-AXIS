@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { sampleCourses } from "@/data/sampleCourses";
 import type { CourseRecord, PublicCourse } from "@/types/course";
+import { sortForGuidebook } from "./courseUtils";
 import { hasPublicDb } from "./env";
 import { publicDb } from "./supabase";
 
@@ -28,19 +29,16 @@ export async function getPublishedCourses(): Promise<PublicCourse[]> {
   cacheTag(COURSES_TAG);
 
   if (!hasPublicDb()) {
-    return sampleCourses.filter((c) => c.is_published).map(toPublic);
+    return sortForGuidebook(sampleCourses.filter((c) => c.is_published).map(toPublic));
   }
 
   const { data, error } = await publicDb()
     .from("courses")
     .select(PUBLIC_COLUMNS)
-    .eq("is_published", true)
-    .order("college")
-    .order("department")
-    .order("course_name_ko");
+    .eq("is_published", true);
   if (error) throw new Error(`교과목 조회 실패: ${error.message}`);
-  // 방어적으로 한 번 더 admin_qa 제거
-  return (data as unknown as PublicCourse[]).map(toPublic);
+  // 방어적으로 한 번 더 admin_qa 제거. 정렬은 DB가 아니라 2027 정원표 공식 순서(lib/collegeOrder.ts)로 한다.
+  return sortForGuidebook((data as unknown as PublicCourse[]).map(toPublic));
 }
 
 export async function getPublishedCourse(id: string): Promise<PublicCourse | undefined> {

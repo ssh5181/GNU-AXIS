@@ -33,6 +33,8 @@ export function TextField(p: {
   wide?: boolean;
   required?: boolean;
   placeholder?: string;
+  /** 입력 아래 노란 경고 (저장은 막지 않음) */
+  warning?: string | null;
 }) {
   const empty = p.required && !p.value;
   return (
@@ -43,6 +45,7 @@ export function TextField(p: {
         placeholder={p.placeholder}
         onChange={(e) => p.onChange(e.target.value)}
       />
+      {p.warning && <span className="mt-1 block text-xs font-normal text-amber-700">⚠ {p.warning}</span>}
     </Label>
   );
 }

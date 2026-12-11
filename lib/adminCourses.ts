@@ -1,5 +1,6 @@
 import "server-only";
 import type { AdminCourseRow, CourseData, CourseRecord } from "@/types/course";
+import { compareCourseKeys, unknownCollegeWarning } from "./courseUtils";
 import { normalizeCourseData } from "./normalize";
 import { adminDb, REPORTS_BUCKET } from "./supabase";
 
@@ -10,10 +11,9 @@ const fail = (what: string, e: { message: string }) => new Error(`${what}: ${e.m
 export async function listAdminCourses(): Promise<AdminCourseRow[]> {
   const { data, error } = await adminDb()
     .from("courses")
-    .select("id, report_id, is_published, updated_at, college, department, course_name_ko, operation_status, admin_qa")
-    .order("updated_at", { ascending: false });
+    .select("id, report_id, is_published, updated_at, college, department, course_name_ko, operation_status, admin_qa");
   if (error) throw fail("목록 조회 실패", error);
-  return (data ?? []).map((r) => ({
+  const rows: AdminCourseRow[] = (data ?? []).map((r) => ({
     id: r.id,
     report_id: r.report_id,
     is_published: r.is_published,
@@ -24,6 +24,8 @@ export async function listAdminCourses(): Promise<AdminCourseRow[]> {
     operation_status: r.operation_status ?? "",
     warning_count: Array.isArray(r.admin_qa?.data_warnings) ? r.admin_qa.data_warnings.length : 0,
   }));
+  // 단과대학 → 학과(2027 정원표 공식 순서) → 교과목명
+  return rows.sort(compareCourseKeys);
 }
 
 export async function getAdminCourse(id: string): Promise<AdminCourse | null> {
@@ -45,6 +47,8 @@ async function reportIdExists(reportId: string, exceptId?: string): Promise<bool
 export async function insertDraft(input: CourseData, sourcePath: string | null): Promise<string> {
   const data = normalizeCourseData(input);
   const warnings = data.admin_qa.data_warnings;
+  const collegeWarning = unknownCollegeWarning(data.course_info.college);
+  if (collegeWarning) warnings.push(`[자동 검사] ${collegeWarning}`);
   if (!data.report_id) {
     data.report_id = `DRAFT-${Date.now().toString(36).toUpperCase()}`;
     warnings.push("[자동 검사] 문서에서 보고서 ID를 찾지 못해 임시 ID를 부여했습니다. 승인 전에 수정하세요.");

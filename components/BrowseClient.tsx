@@ -7,9 +7,11 @@ import {
   EMPTY_FILTERS,
   LEVELS,
   STATUSES,
+  collegeOptions,
   courseStats,
   filterCourses,
   semesterLabel,
+  sortForGuidebook,
   statusShort,
   uniqueSorted,
   type CourseFilters,
@@ -22,11 +24,12 @@ import { SITE } from "@/lib/site";
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
-  const filtered = useMemo(() => filterCourses(courses, filters), [courses, filters]);
+  const sorted = useMemo(() => sortForGuidebook(courses), [courses]);
+  const filtered = useMemo(() => filterCourses(sorted, filters), [sorted, filters]);
   const stats = courseStats(courses);
   const isFiltered = Object.values(filters).some(Boolean);
 
-  const colleges = uniqueSorted(courses.map((c) => c.course_info.college));
+  const colleges = collegeOptions(courses.map((c) => c.course_info.college));
   const semesters = uniqueSorted(courses.map((c) => c.course_info.scheduled_sem));
   const set = (k: keyof CourseFilters) => (v: string) => setFilters((f) => ({ ...f, [k]: v }));
 

@@ -1,3 +1,5 @@
+import { COLLEGE_ORDER } from "./collegeOrder";
+
 /** PRD §4 Gemini PDF 파싱 시스템 프롬프트 (원문 그대로 유지, 변경 시 prd.md와 함께 갱신) */
 export const SYSTEM_PROMPT = `당신은 경상국립대학교 AI-X 교과목 개발 및 인증 연구 결과보고서(PDF)를 분석하여 지정된 JSON 스키마로 정확하게 변환하는 데이터 아키텍트입니다.
 
@@ -34,4 +36,6 @@ export const FORMAT_GUIDE = `첨부한 결과보고서 PDF를 분석해 JSON 스
 - weekly_topics는 주차 범위(예: "5~8주")로 묶어도 되며, 강의계획서 기준 15주 전체를 포괄.
 - 비중(%) 값은 0~100 숫자. 알 수 없으면 null.
 - external_review_score는 50점 만점 기준 점수. external_review_summary에는 자문위원 이름·연락처 등 개인정보를 넣지 말 것.
+- college(단과대학)는 문서에 적힌 소속을 다음 공식 명칭 중 하나로 적고, 해당하는 것이 없으면 문서 표기 그대로: ${COLLEGE_ORDER.join(", ")}.
+- department(학과/학부)는 문서에 적힌 공식 명칭 그대로(전공이 있으면 "○○학부 ○○전공").
 - 모든 서술은 한국어로.`;

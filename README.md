@@ -8,6 +8,7 @@
 npm install
 npm run dev     # http://localhost:3000
 npm run build
+npm test        # Vitest (단과대학 순서 정렬 등)
 ```
 
 ## 환경 변수
@@ -44,6 +45,8 @@ npm run build
 | `lib/courses.ts` | 공개 데이터 접근 계층 (Supabase anon, `use cache` + `courses` 태그). `admin_qa` 제거 |
 | `lib/adminCourses.ts` | 관리자 CRUD (service_role) |
 | `lib/gemini.ts`, `lib/parsePrompt.ts`, `lib/courseSchema.ts` | Gemini 파싱, PRD §4 프롬프트, 응답 JSON 스키마 |
+| `lib/collegeOrder.ts` | 단과대학·학과 공식 순서 목록 (2027학년도 대학 정원표, 학칙 별표 1). **순서의 유일한 원본**: 새 학년도 정원표가 나오면 이 파일만 고친다 |
+| `lib/collegeOrderUtils.ts` | 공식 순서 정렬 유틸 (공백·`*` 무시, 전공명은 학부 자리, 목록에 없는 대학은 뒤에 가나다순) |
 | `lib/normalize.ts` | 파싱·폼 결과 정규화, 승인 필수 항목 검사 |
 | `lib/adminAuth.ts` | 비밀번호 로그인, HMAC 서명 쿠키 세션(12시간) |
 | `app/admin`, `components/admin` | 업로드·검수 게이트·교과목 관리 UI |
@@ -55,3 +58,7 @@ npm run build
 | `app/globals.css` | `@page` A4 규격 및 `@media print` 규칙 |
 
 인쇄는 브라우저 인쇄 대화상자에서 **배경 그래픽** 옵션을 켜면 표지 색상까지 그대로 출력됩니다.
+
+## 단과대학·학과 정렬
+
+메인 목록, 단과대학 필터, 인쇄 목차·상세 시트, `/admin` 목록은 모두 `lib/collegeOrder.ts`의 공식 순서(단과대학 → 학과 → 교과목명 가나다)로 나옵니다. DB에서는 정렬하지 않고 읽어 온 뒤 정렬하므로 이미 저장된 데이터도 같은 순서입니다. PDF 파싱 결과나 편집 화면에서 단과대학 이름이 목록에 없으면 경고만 표시하고 저장·공개는 막지 않습니다.
