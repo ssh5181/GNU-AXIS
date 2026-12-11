@@ -18,7 +18,7 @@ npm run build
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 공개 조회 (승인된 행만, `admin_qa` 컬럼 권한 없음) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 관리자 저장·수정·삭제, PDF Storage (서버 전용) |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`(선택, 기본 `gemini-2.5-flash`) | 결과보고서 파싱 |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`(선택, 기본 `gemini-3.5-flash`), `GEMINI_FALLBACK_MODEL`(선택, 기본 `gemini-3.5-flash-lite`) | 결과보고서 파싱 |
 | `ADMIN_SECRET_PASSWORD` | `/admin` 로그인 |
 
 ## Supabase 준비 (최초 1회)
