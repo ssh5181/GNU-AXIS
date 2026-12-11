@@ -96,3 +96,19 @@ export interface CourseRecord {
 
 /** 공개 화면·인쇄용 레코드: admin_qa를 타입 수준에서 제거 */
 export type PublicCourse = Omit<CourseRecord, "admin_qa">;
+
+/** 파싱 결과·편집 폼에서 다루는 본문 (DB가 관리하는 메타 필드 제외) */
+export type CourseData = Omit<CourseRecord, "id" | "created_at" | "updated_at" | "is_published">;
+
+/** 관리자 목록용 요약 */
+export interface AdminCourseRow {
+  id: string;
+  report_id: string;
+  is_published: boolean;
+  updated_at: string;
+  college: string;
+  department: string;
+  course_name_ko: string;
+  operation_status: string;
+  warning_count: number;
+}

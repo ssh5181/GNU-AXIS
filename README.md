@@ -10,13 +10,45 @@ npm run dev     # http://localhost:3000
 npm run build
 ```
 
-## 구조 (Sprint 1)
+## 환경 변수
+
+`.env.example`을 `.env.local`로 복사해 채웁니다. Supabase 변수가 없으면 공개 화면은 Sprint 1 Mock 데이터 2건으로 동작합니다(로컬 미리보기용).
+
+| 변수 | 용도 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 공개 조회 (승인된 행만, `admin_qa` 컬럼 권한 없음) |
+| `SUPABASE_SERVICE_ROLE_KEY` | 관리자 저장·수정·삭제, PDF Storage (서버 전용) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`(선택, 기본 `gemini-2.5-flash`) | 결과보고서 파싱 |
+| `ADMIN_SECRET_PASSWORD` | `/admin` 로그인 |
+
+## Supabase 준비 (최초 1회)
+
+1. Supabase 프로젝트 생성
+2. SQL Editor에서 [`supabase/migrations/20261211000000_courses.sql`](./supabase/migrations/20261211000000_courses.sql) 실행 → `courses` 테이블, RLS·컬럼 권한, 비공개 `reports` Storage 버킷 생성
+3. Project Settings → API의 URL·anon key·service_role key를 환경 변수에 입력
+
+## 관리자 흐름 (Sprint 2)
+
+1. `/admin` 로그인 → PDF 끌어다 놓기 (여러 건 가능)
+2. 브라우저가 PDF를 Storage `reports` 버킷에 서명 URL로 직접 업로드 (Vercel 4.5MB 요청 제한 회피)
+3. `/api/parse-report`가 PDF를 Gemini Files API로 넘기고 PRD §4 시스템 프롬프트 + JSON 스키마(Structured Output)로 추출 → **비공개 초안**으로 저장
+4. 검수 화면(`/admin/courses/[id]`)에서 노란 경고 배너 확인, 원본 PDF와 나란히 보며 수정 → **[임시 저장]** 또는 **[승인 및 웹앱 반영]**
+5. 승인·공개 토글·삭제 시 공개 화면 캐시(`courses` 태그)가 즉시 갱신됨
+
+## 구조
 
 | 경로 | 내용 |
 | --- | --- |
 | `types/course.ts` | PRD §3 `CourseRecord` 스키마, 공개용 `PublicCourse` (admin_qa 제외) |
 | `data/sampleCourses.ts` | Mock 데이터 2건 (정치외교학과·사회복지학부, 레이아웃 검증용 예시 값) |
-| `lib/courses.ts` | 데이터 접근 계층. 공개 레코드에서 `admin_qa` 제거. Sprint 2에서 Supabase로 교체 |
+| `lib/courses.ts` | 공개 데이터 접근 계층 (Supabase anon, `use cache` + `courses` 태그). `admin_qa` 제거 |
+| `lib/adminCourses.ts` | 관리자 CRUD (service_role) |
+| `lib/gemini.ts`, `lib/parsePrompt.ts`, `lib/courseSchema.ts` | Gemini 파싱, PRD §4 프롬프트, 응답 JSON 스키마 |
+| `lib/normalize.ts` | 파싱·폼 결과 정규화, 승인 필수 항목 검사 |
+| `lib/adminAuth.ts` | 비밀번호 로그인, HMAC 서명 쿠키 세션(12시간) |
+| `app/admin`, `components/admin` | 업로드·검수 게이트·교과목 관리 UI |
+| `app/api/parse-report` | PDF 파싱 엔드포인트 |
+| `supabase/migrations` | DB 스키마 |
 | `app/page.tsx` | 메인 탐색 화면 (검색, 5종 필터, 카드 그리드) |
 | `app/courses/[id]` | 교과목 상세 화면 + 개별 A4 인쇄 |
 | `components/PrintGuidebook.tsx` | 인쇄 전용 표지 → 목차 → 교과목 시트 (현재 필터 결과 기준) |
