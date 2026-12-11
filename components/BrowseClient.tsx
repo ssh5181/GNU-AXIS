@@ -22,12 +22,15 @@ import PrintGuidebook from "./PrintGuidebook";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { GNULogo } from "./GNULogo";
+import AxisExplainer from "./AxisExplainer";
+import { axisStepStats } from "@/lib/axis";
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
   const sorted = useMemo(() => sortForGuidebook(courses), [courses]);
   const filtered = useMemo(() => filterCourses(sorted, filters), [sorted, filters]);
   const stats = courseStats(courses);
+  const axisStats = useMemo(() => axisStepStats(courses), [courses]);
   const isFiltered = Object.values(filters).some(Boolean);
 
   const colleges = collegeOptions(courses.map((c) => c.course_info.college));
@@ -71,8 +74,11 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
         </header>
 
         <main className="mx-auto max-w-6xl px-5 py-6">
+          {/* AXIS 교육체계 소개 */}
+          <AxisExplainer stats={axisStats} />
+
           {/* 필터 바 */}
-          <section className="rounded-2xl border border-ui-line bg-ui-surface p-4">
+          <section className="mt-6 rounded-2xl border border-ui-line bg-ui-surface p-4">
             <input
               type="search"
               value={filters.query}

@@ -5,6 +5,7 @@ import { AixTypeTag, DeptTag, LevelMeter, StatusTag } from "./Tags";
 import PrintButton from "./PrintButton";
 import { WeightBars } from "./CourseSheet";
 import { GNULogo } from "./GNULogo";
+import CourseAxis from "./CourseAxis";
 
 export default function CourseDetail({ course }: { course: PublicCourse }) {
   const ci = course.course_info;
@@ -69,12 +70,15 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
           </Card>
         </div>
 
+        {/* 이 교과목의 AXIS: 각 단계 → 아래 해당 섹션으로 이동 */}
+        <CourseAxis course={course} />
+
         <Card title="AI-X 유형 진단 근거">
           <p className="leading-relaxed text-ui-ink">{ap.aix_type_rationale}</p>
         </Card>
 
         {/* 전공-AI 연계 설계 */}
-        <Card title="전공-AI 연계 설계">
+        <Card id="axis-a" title="전공-AI 연계 설계">
           <Step n="문제 정의">{pd.problem_definition}</Step>
           <div className="my-5 rounded-xl bg-ui-hover p-4">
             <p className="text-xs font-semibold text-gnu-blue">연계 모델</p>
@@ -101,7 +105,7 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
         </Card>
 
         {/* 주차별 모듈 & 도구 */}
-        <Card title="주차별 수업 모듈" subtitle={pd.module_summary}>
+        <Card id="axis-x" title="주차별 수업 모듈" subtitle={pd.module_summary}>
           <div className="divide-y divide-ui-line rounded-lg border border-ui-line">
             {pd.weekly_topics.map((w) => (
               <details key={w.week} className="group px-4 py-3">
@@ -127,7 +131,7 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
 
         {/* 평가 & 윤리 */}
         <div className="grid gap-6 md:grid-cols-2">
-          <Card title="평가 구성">
+          <Card id="axis-i" title="평가 구성">
             <div className="text-sm">
               <WeightBars weights={as.semester_weights} />
             </div>
@@ -153,7 +157,7 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
 
         {/* 배지 & 로드맵 */}
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border-2 border-gnu-gold bg-gnu-gold/10 p-6">
+          <div id="axis-s" className="scroll-mt-6 rounded-2xl border-2 border-gnu-gold bg-gnu-gold/10 p-6">
             <p className="text-xs font-bold tracking-widest text-gnu-gold">DIGITAL BADGE</p>
             <p className="mt-1 text-xl font-extrabold">{ap.badge.name_ko}</p>
             {ap.badge.name_en && <p className="text-sm text-ui-ink-muted">{ap.badge.name_en}</p>}
@@ -197,18 +201,20 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
 }
 
 function Card({
+  id,
   title,
   subtitle,
   className = "",
   children,
 }: {
+  id?: string;
   title: string;
   subtitle?: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-2xl border border-ui-line bg-ui-surface p-6 ${className}`}>
+    <section id={id} className={`scroll-mt-6 rounded-2xl border border-ui-line bg-ui-surface p-6 ${className}`}>
       <h2 className="border-l-4 border-gnu-blue pl-2 text-lg font-bold text-ui-ink">
         {title}
         {subtitle && <span className="ml-2 text-sm font-normal text-ui-ink-muted">{subtitle}</span>}

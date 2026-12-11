@@ -29,6 +29,69 @@
   white-space: nowrap;
 }
 
+/* ───────────────── AXIS 교육체계 단계 색 ─────────────────
+ * 원본 인포그래픽처럼 짙은 남색 → 밝은 하늘색으로 옅어지는 흐름.
+ * 브랜드 토큰(--gnu-blue, --gnu-teal, --gnu-blue-tint)만 섞어 만든다.
+ * 인쇄는 화면 다크 모드와 무관하게 항상 라이트 값.
+ */
+:root {
+  --axis-navy: color-mix(in srgb, var(--gnu-blue) 30%, #0a1a33);
+  --axis-ink: color-mix(in srgb, var(--gnu-blue) 45%, #0a1a33);
+}
+.axis-tone-unesco {
+  background: var(--axis-navy);
+  color: #fff;
+}
+.axis-tone-a {
+  background: color-mix(in srgb, var(--gnu-blue) 55%, #0a1a33);
+  color: #fff;
+}
+.axis-tone-x {
+  background: color-mix(in srgb, var(--gnu-teal) 85%, #0a1a33);
+  color: #fff;
+}
+.axis-tone-i {
+  background: color-mix(in srgb, var(--gnu-blue) 72%, #0a1a33);
+  color: #fff;
+}
+.axis-tone-s {
+  background: color-mix(in srgb, var(--gnu-blue) 22%, #fff);
+  color: var(--axis-ink);
+}
+.axis-text-unesco { color: var(--axis-navy); }
+.axis-text-a { color: color-mix(in srgb, var(--gnu-blue) 55%, #0a1a33); }
+.axis-text-x { color: var(--gnu-teal); }
+.axis-text-i { color: color-mix(in srgb, var(--gnu-blue) 72%, #0a1a33); }
+.axis-text-s { color: var(--axis-ink); }
+
+@keyframes axis-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .axis-tone-s {
+    background: color-mix(in srgb, var(--gnu-blue) 35%, #17242c);
+    color: #fff;
+  }
+  /* 어두운 배경 위 글자색은 밝은 쪽으로 */
+  .axis-text-unesco,
+  .axis-text-a,
+  .axis-text-i,
+  .axis-text-s {
+    color: color-mix(in srgb, var(--gnu-blue) 55%, #fff);
+  }
+  .axis-text-x {
+    color: color-mix(in srgb, var(--gnu-teal) 60%, #fff);
+  }
+}
+
 /* ───────────────── PRD §6 A4 가이드북 인쇄 ───────────────── */
 @page {
   size: A4 portrait;
@@ -70,6 +133,12 @@
   }
   .sheet h3 {
     break-after: avoid;
+  }
+
+  /* AXIS 소개 페이지: 흐름도·표가 페이지 중간에서 잘리지 않도록 */
+  .axis-page .axis-flow,
+  .axis-page tr {
+    break-inside: avoid;
   }
 
   a {

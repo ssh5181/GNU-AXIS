@@ -3,8 +3,9 @@ import { SITE } from "@/lib/site";
 import { courseStats, sortForGuidebook, statusShort } from "@/lib/courseUtils";
 import CourseSheet from "./CourseSheet";
 import { GNULogo } from "./GNULogo";
+import AxisPrintPage from "./AxisPrintPage";
 
-/** 인쇄 전용 DOM: 표지 → 단과대학별 목차 → 교과목별 상세 시트. 화면에서는 숨김. */
+/** 인쇄 전용 DOM: 표지 → AXIS 교육체계 → 단과대학별 목차 → 교과목별 상세 시트. 화면에서는 숨김. */
 export default function PrintGuidebook({ courses, filtered }: { courses: PublicCourse[]; filtered: boolean }) {
   const sorted = sortForGuidebook(courses);
   const stats = courseStats(sorted);
@@ -50,7 +51,10 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
         </dl>
       </section>
 
-      {/* 2. 목차 */}
+      {/* 2. AXIS 교육체계 소개 */}
+      <AxisPrintPage />
+
+      {/* 3. 목차 */}
       <section className="break-after-page text-[10pt] text-gnu-grey">
         <h2 className="border-b-2 border-gnu-blue pb-2 text-[18pt] font-extrabold text-gnu-blue">목차</h2>
         {filtered && <p className="mt-2 text-[8.5pt] text-gnu-grey/70">※ 웹앱에서 선택한 필터 조건에 해당하는 교과목만 수록했습니다.</p>}
@@ -83,7 +87,7 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
         ))}
       </section>
 
-      {/* 3. 교과목별 상세 시트 */}
+      {/* 4. 교과목별 상세 시트 */}
       {sorted.map((c, i) => (
         <CourseSheet key={c.id} course={c} index={i} />
       ))}
