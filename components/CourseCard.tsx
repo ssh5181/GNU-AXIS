@@ -9,7 +9,7 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
   return (
     <Link
       href={`/courses/${course.id}`}
-      className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+      className="group flex flex-col rounded-2xl border border-ui-line bg-ui-surface p-5 transition hover:-translate-y-0.5 hover:border-gnu-blue hover:shadow-md"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <DeptTag college={ci.college} department={ci.department} />
@@ -20,10 +20,10 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
           <AixTypeTag key={t} type={t} primary={i === 0 && ap.aix_types.length > 1} />
         ))}
       </div>
-      <h3 className="mt-3 text-lg font-bold leading-snug text-slate-900 group-hover:text-blue-800">
+      <h3 className="mt-3 text-lg font-bold leading-snug text-ui-ink group-hover:text-gnu-blue">
         {ci.course_name_ko}
       </h3>
-      {ci.course_name_en && <p className="mt-0.5 text-xs text-slate-500">{ci.course_name_en}</p>}
+      {ci.course_name_en && <p className="mt-0.5 text-xs text-ui-ink-muted">{ci.course_name_en}</p>}
 
       <dl className="mt-4 space-y-1.5 text-sm">
         <Row label="학점/시수" value={hoursLabel(course)} />
@@ -44,8 +44,8 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="w-20 shrink-0 text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-800">{value}</dd>
+      <dt className="w-20 shrink-0 text-ui-ink-muted">{label}</dt>
+      <dd className="font-medium text-ui-ink">{value}</dd>
     </div>
   );
 }

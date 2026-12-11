@@ -1,0 +1,47 @@
+/* 경상국립대학교 BS13 전용색상 기반 전역 디자인 토큰 (docs/CI_ASSETS.md 참고) */
+:root {
+  --gnu-blue: #009edb; /* PANTONE 2192 C · C80 M20 — 메인 브랜드, [연구] 진로, 전공필수 강조 */
+  --gnu-grey: #43525a; /* PANTONE Coolgray 11 C · C20 K80 — 헤딩, 표 헤더, 본문 다크 텍스트 */
+  --gnu-silver: #bcbec0; /* PANTONE 877 C · K30 — 테두리, 그리드, 로드맵 연결선 */
+  --gnu-gold: #b3a177; /* PANTONE 871 C · M10 Y40 K35 — [창업] 진로, 인증 배지, [신설] 배지 */
+  --gnu-teal: #0d9488; /* 보조 기능색 — [취업] 진로 */
+  --gnu-blue-tint: #ebf7fc; /* 연배경, 모듈 헤더 틴트 */
+  --gnu-bg: #f8fafc; /* 웹 대시보드 배경 (인쇄 시 #fff) */
+
+  /* 진로 유형 매핑 */
+  --career-research: var(--gnu-blue);
+  --career-employment: var(--gnu-teal);
+  --career-startup: var(--gnu-gold);
+  --career-etc: var(--gnu-grey);
+
+  /* 이수구분 매핑 */
+  --category-required: var(--gnu-blue); /* 전필 */
+  --category-elective: var(--gnu-silver); /* 전선 */
+
+  /*
+   * 화면 UI 시맨틱 토큰 (브라우저 테마 대응).
+   * 브랜드 색(--gnu-*)은 고정이고, 화면 배경·글자·테두리만 테마에 따라 바뀐다.
+   * 인쇄에는 적용하지 않는다 (screen 한정).
+   */
+  --ui-bg: var(--gnu-bg);
+  --ui-surface: #ffffff;
+  --ui-ink: var(--gnu-grey);
+  --ui-ink-muted: rgb(67 82 90 / 0.7);
+  --ui-line: rgb(188 190 192 / 0.7);
+  --ui-hover: var(--gnu-blue-tint);
+  color-scheme: light dark;
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --ui-bg: #0f1a20;
+    --ui-surface: #17242c;
+    --ui-ink: #e6edf1;
+    --ui-ink-muted: rgb(230 237 241 / 0.65);
+    --ui-line: rgb(188 190 192 / 0.22);
+    --ui-hover: rgb(0 158 219 / 0.16);
+  }
+}

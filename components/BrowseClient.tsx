@@ -21,6 +21,7 @@ import PrintButton from "./PrintButton";
 import PrintGuidebook from "./PrintGuidebook";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { GNULogo } from "./GNULogo";
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
@@ -37,24 +38,28 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
     <>
       <div className="print:hidden">
         {/* 히어로 헤더 */}
-        <header className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-800 text-white">
+        <header className="bg-gnu-blue text-white">
           <div className="mx-auto max-w-6xl px-5 pb-10 pt-6">
             <nav className="flex items-center justify-between">
-              <p className="text-sm font-semibold tracking-wide text-blue-100">
-                {SITE.university} <span className="text-amber-300">{SITE.name}</span>
+              <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white/85">
+                <GNULogo variant="emblem-c" tone="white" className="h-9 w-9" />
+                {SITE.university}{" "}
+                <span className="rounded bg-gnu-gold px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+                  {SITE.name}
+                </span>
               </p>
               <div className="flex items-center gap-2">
                 <PrintButton label="A4 가이드북 인쇄" />
                 <Link
                   href="/admin"
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-blue-100 ring-1 ring-blue-300/40 hover:bg-white/10"
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-white ring-1 ring-white/50 hover:bg-white/15"
                 >
                   관리자
                 </Link>
               </div>
             </nav>
             <h1 className="mt-8 text-3xl font-extrabold leading-tight sm:text-4xl">AI-X 교과목 가이드</h1>
-            <p className="mt-2 max-w-2xl text-blue-100">
+            <p className="mt-2 max-w-2xl text-white/85">
               국립대학육성사업으로 개발·인증된 경상국립대학교 AI-X 교과목을 탐색하고, A4 가이드북으로 바로 인쇄하세요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -67,13 +72,13 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
 
         <main className="mx-auto max-w-6xl px-5 py-6">
           {/* 필터 바 */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <section className="rounded-2xl border border-ui-line bg-ui-surface p-4">
             <input
               type="search"
               value={filters.query}
               onChange={(e) => set("query")(e.target.value)}
               placeholder="교과목명, 학과, 교수명, 키워드로 검색"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-ui-line px-4 py-2.5 text-sm outline-none focus:border-gnu-blue focus:ring-2 focus:ring-gnu-blue/20"
             />
             <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
               <Select label="단과대학" value={filters.college} onChange={set("college")} options={colleges.map((c) => [c, c])} />
@@ -82,13 +87,13 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               <Select label="운영 상태" value={filters.status} onChange={set("status")} options={STATUSES.map((s) => [s, statusShort(s)])} />
               <Select label="개설 학기" value={filters.semester} onChange={set("semester")} options={semesters.map((s) => [s, semesterLabel(s)])} />
             </div>
-            <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
+            <div className="mt-3 flex items-center justify-between text-sm text-ui-ink-muted">
               <span>
-                <b className="text-slate-900">{filtered.length}</b>개 교과목
+                <b className="text-gnu-blue">{filtered.length}</b>개 교과목
                 {isFiltered && " (필터 적용됨 · 인쇄 시 이 목록만 수록)"}
               </span>
               {isFiltered && (
-                <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="font-medium text-blue-700 hover:underline">
+                <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="font-medium text-gnu-blue hover:underline">
                   필터 초기화
                 </button>
               )}
@@ -103,7 +108,7 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               ))}
             </section>
           ) : (
-            <p className="mt-16 text-center text-slate-500">조건에 맞는 교과목이 없습니다.</p>
+            <p className="mt-16 text-center text-ui-ink-muted">조건에 맞는 교과목이 없습니다.</p>
           )}
         </main>
       </div>
@@ -115,9 +120,9 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl bg-white/10 px-4 py-2 ring-1 ring-white/20">
-      <p className="text-xs text-blue-200">{label}</p>
-      <p className="text-2xl font-bold">{value}</p>
+    <div className="rounded-xl bg-white/15 px-4 py-2 ring-1 ring-white/30">
+      <p className="text-xs text-white/80">{label}</p>
+      <p className="text-2xl font-extrabold">{value}</p>
     </div>
   );
 }
@@ -134,12 +139,12 @@ function Select({
   options: Array<[string, string]>;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
+    <label className="flex flex-col gap-1 text-xs font-medium text-ui-ink-muted">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
+        className="rounded-lg border border-ui-line bg-ui-surface px-2.5 py-2 text-sm text-ui-ink outline-none focus:border-gnu-blue"
       >
         <option value="">전체</option>
         {options.map(([v, l]) => (

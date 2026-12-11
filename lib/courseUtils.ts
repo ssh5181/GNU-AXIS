@@ -7,10 +7,11 @@ export const LEVELS: Exclude<LevelType, "미기재">[] = ["L1", "L2", "L3"];
 export const STATUSES: OperationStatus[] = ["운영 완료(실증형)", "설계 완료(개설 예정형)"];
 
 export const AIX_TYPE_STYLE: Record<AixType, string> = {
-  "AI 이해형": "bg-sky-100 text-sky-800 border-sky-200",
-  "AI 활용형": "bg-emerald-100 text-emerald-800 border-emerald-200",
-  "AI 분석형": "bg-violet-100 text-violet-800 border-violet-200",
-  "AI 창작·설계형": "bg-amber-100 text-amber-800 border-amber-200",
+  // GNU 배지 톤: 색 면 + 흰 글자 (blue / teal / grey / gold)
+  "AI 이해형": "bg-gnu-blue text-white border-gnu-blue",
+  "AI 활용형": "bg-gnu-teal text-white border-gnu-teal",
+  "AI 분석형": "bg-gnu-grey text-white border-gnu-grey",
+  "AI 창작·설계형": "bg-gnu-gold text-white border-gnu-gold",
 };
 
 export function statusShort(s: OperationStatus): string {
@@ -18,8 +19,8 @@ export function statusShort(s: OperationStatus): string {
 }
 
 export const STATUS_STYLE: Record<OperationStatus, string> = {
-  "운영 완료(실증형)": "bg-blue-700 text-white border-blue-700",
-  "설계 완료(개설 예정형)": "bg-white text-blue-700 border-blue-700",
+  "운영 완료(실증형)": "bg-gnu-blue text-white border-gnu-blue",
+  "설계 완료(개설 예정형)": "bg-ui-surface text-gnu-blue border-gnu-blue",
 };
 
 /** overall_level 문자열("Level 2 (문제해결)", "L2 Apply")에서 L1~L3 추출. 없으면 세부 수준 중 최댓값. */
