@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "관리자 | GNU-AXIS", robots: { ind
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<AdminFrame><p className="py-20 text-center text-slate-500">불러오는 중…</p></AdminFrame>}>
+    <Suspense fallback={<AdminFrame><p className="py-20 text-center text-ui-ink-muted">불러오는 중…</p></AdminFrame>}>
       <AdminGate />
     </Suspense>
   );
@@ -45,7 +45,7 @@ async function AdminGate() {
 
 function SetupNotice({ missing }: { missing: string[] }) {
   return (
-    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
+    <div className="rounded-2xl border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-6 text-amber-900 dark:text-amber-300">
       <h2 className="text-lg font-bold">관리자 환경 설정이 필요합니다</h2>
       <p className="mt-2 text-sm">아래 환경 변수를 설정한 뒤 다시 배포(또는 개발 서버 재시작)해 주세요.</p>
       <ul className="mt-3 list-inside list-disc font-mono text-sm">

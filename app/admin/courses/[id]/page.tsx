@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "교과목 검수 | GNU-AXIS 관리�
 
 export default function EditCoursePage(props: PageProps<"/admin/courses/[id]">) {
   return (
-    <Suspense fallback={<AdminFrame><p className="py-20 text-center text-slate-500">불러오는 중…</p></AdminFrame>}>
+    <Suspense fallback={<AdminFrame><p className="py-20 text-center text-ui-ink-muted">불러오는 중…</p></AdminFrame>}>
       <EditorGate params={props.params} />
     </Suspense>
   );
@@ -25,7 +25,7 @@ async function EditorGate({ params }: { params: PageProps<"/admin/courses/[id]">
   if (!hasAdminDb()) {
     return (
       <AdminFrame>
-        <p className="py-20 text-center text-slate-600">Supabase 환경 변수가 설정되지 않았습니다.</p>
+        <p className="py-20 text-center text-ui-ink-muted">Supabase 환경 변수가 설정되지 않았습니다.</p>
       </AdminFrame>
     );
   }
@@ -34,8 +34,8 @@ async function EditorGate({ params }: { params: PageProps<"/admin/courses/[id]">
     return (
       <AdminFrame>
         <div className="py-20 text-center">
-          <p className="text-slate-600">교과목을 찾지 못했습니다.</p>
-          <Link href="/admin" className="mt-3 inline-block font-semibold text-blue-700 hover:underline">
+          <p className="text-ui-ink-muted">교과목을 찾지 못했습니다.</p>
+          <Link href="/admin" className="mt-3 inline-block font-semibold text-gnu-blue hover:underline">
             ← 관리자 홈으로
           </Link>
         </div>

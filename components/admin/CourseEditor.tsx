@@ -77,20 +77,20 @@ export default function CourseEditor({
     <div className={showPdf && pdfUrl ? "grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : ""}>
       <div className="space-y-5">
         {/* 상단 바 */}
-        <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+        <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ui-line bg-ui-surface/95 px-4 py-3 backdrop-blur">
           <div className="min-w-0">
-            <Link href="/admin" className="text-xs text-slate-500 hover:underline">
+            <Link href="/admin" className="text-xs text-ui-ink-muted hover:underline">
               ← 목록
             </Link>
             <p className="truncate font-bold">{civ.course_name_ko || "(교과목명 없음)"}</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ui-ink-muted">
               {isPublished ? (
-                <span className="font-semibold text-emerald-700">공개 중</span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-300">공개 중</span>
               ) : (
-                <span className="font-semibold text-slate-600">비공개 초안</span>
+                <span className="font-semibold text-ui-ink-muted">비공개 초안</span>
               )}{" "}
               · 마지막 저장 {new Date(updatedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
-              {dirty && <span className="ml-1 text-amber-700">· 저장하지 않은 변경 있음</span>}
+              {dirty && <span className="ml-1 text-amber-700 dark:text-amber-300">· 저장하지 않은 변경 있음</span>}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -98,7 +98,7 @@ export default function CourseEditor({
               <button
                 type="button"
                 onClick={() => setShowPdf((s) => !s)}
-                className="rounded-lg px-3 py-2 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
+                className="rounded-lg px-3 py-2 text-sm text-ui-ink-muted ring-1 ring-ui-line hover:bg-ui-hover"
               >
                 {showPdf ? "원본 PDF 닫기" : "원본 PDF 보기"}
               </button>
@@ -107,7 +107,7 @@ export default function CourseEditor({
               type="button"
               disabled={pending}
               onClick={() => save(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-ui-ink ring-1 ring-ui-line hover:bg-ui-hover disabled:opacity-50"
               title={isPublished ? "저장하면서 비공개로 전환합니다" : undefined}
             >
               {isPublished ? "임시 저장 (비공개 전환)" : "임시 저장"}
@@ -116,30 +116,30 @@ export default function CourseEditor({
               type="button"
               disabled={pending || blockers.length > 0}
               onClick={() => save(true)}
-              className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-gnu-blue px-3 py-2 text-sm font-semibold text-white hover:bg-gnu-blue/90 disabled:opacity-50"
               title={blockers.length ? `필수 항목: ${blockers.join(", ")}` : undefined}
             >
               {pending ? "저장 중…" : isPublished ? "저장 및 공개 유지" : "승인 및 웹앱 반영"}
             </button>
           </div>
           {msg && (
-            <p className={`w-full text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>
+            <p className={`w-full text-sm ${msg.ok ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-400"}`}>{msg.text}</p>
           )}
           {blockers.length > 0 && (
-            <p className="w-full text-xs text-red-600">승인하려면 필수 항목을 채워 주세요: {blockers.join(", ")}</p>
+            <p className="w-full text-xs text-red-600 dark:text-red-400">승인하려면 필수 항목을 채워 주세요: {blockers.join(", ")}</p>
           )}
         </div>
 
         {/* 노란색 경고 배너 */}
         {warnings.length > 0 && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <div className="rounded-2xl border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-4 text-amber-900 dark:text-amber-300">
             <p className="font-bold">⚠ 검수 필요 항목 {warnings.length}건</p>
             <ul className="mt-2 list-inside list-disc space-y-1 text-sm">
               {warnings.map((w, i) => (
                 <li key={i}>{w}</li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-amber-800">확인을 마친 경고는 맨 아래 ‘관리자 전용’ 섹션에서 지울 수 있습니다.</p>
+            <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">확인을 마친 경고는 맨 아래 ‘관리자 전용’ 섹션에서 지울 수 있습니다.</p>
           </div>
         )}
 
@@ -210,7 +210,7 @@ export default function CourseEditor({
             ]}
             onChange={(rows) => as({ semester_weights: rows })}
             footer={
-              <span className={`text-xs ${sum === 100 ? "text-slate-500" : "font-semibold text-amber-700"}`}>
+              <span className={`text-xs ${sum === 100 ? "text-ui-ink-muted" : "font-semibold text-amber-700 dark:text-amber-300"}`}>
                 합계 {sum}%{sum !== 100 && " (100%가 아님)"}
               </span>
             }
@@ -238,7 +238,7 @@ export default function CourseEditor({
 
       {showPdf && pdfUrl && (
         <aside className="hidden xl:block">
-          <div className="sticky top-4 h-[calc(100vh-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="sticky top-4 h-[calc(100vh-2rem)] overflow-hidden rounded-2xl border border-ui-line bg-ui-surface">
             <iframe src={pdfUrl} title="원본 결과보고서 PDF" className="h-full w-full" />
           </div>
         </aside>

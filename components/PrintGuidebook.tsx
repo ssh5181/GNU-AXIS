@@ -2,6 +2,7 @@ import type { PublicCourse } from "@/types/course";
 import { SITE } from "@/lib/site";
 import { courseStats, sortForGuidebook, statusShort } from "@/lib/courseUtils";
 import CourseSheet from "./CourseSheet";
+import { GNULogo } from "./GNULogo";
 
 /** 인쇄 전용 DOM: 표지 → 단과대학별 목차 → 교과목별 상세 시트. 화면에서는 숨김. */
 export default function PrintGuidebook({ courses, filtered }: { courses: PublicCourse[]; filtered: boolean }) {
@@ -18,10 +19,12 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
   return (
     <div className="print-only hidden print:block">
       {/* 1. 표지 */}
-      <section className="cover break-after-page flex flex-col justify-between bg-blue-900 p-[18mm] text-white">
+      <section className="cover break-after-page flex flex-col justify-between bg-gnu-blue p-[18mm] text-white">
         <div>
-          <p className="text-[12pt] tracking-widest text-blue-200">{SITE.university}</p>
-          <p className="mt-1 text-[11pt] font-semibold text-amber-300">{SITE.name}</p>
+          {/* 색 면 위: 흰색 고정 엠블럼 (인쇄는 테마 대응 버전을 쓰지 않는다) */}
+          <GNULogo variant="emblem-c" tone="white" className="mb-4 h-[18mm] w-[18mm]" />
+          <p className="text-[12pt] tracking-widest text-white/80">{SITE.university}</p>
+          <p className="mt-1 text-[11pt] font-semibold text-white">{SITE.name}</p>
         </div>
         <div>
           <h1 className="text-[34pt] font-extrabold leading-tight">
@@ -29,31 +32,31 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
             <br />
             가이드북
           </h1>
-          <p className="mt-4 text-[12pt] text-blue-100">전공과 AI를 잇는 교과목 안내서</p>
+          <p className="mt-4 text-[12pt] text-white/85">전공과 AI를 잇는 교과목 안내서</p>
         </div>
-        <dl className="grid grid-cols-3 gap-4 border-t border-blue-700 pt-6 text-[10pt]">
+        <dl className="grid grid-cols-3 gap-4 border-t border-white/40 pt-6 text-[10pt]">
           <div>
-            <dt className="text-blue-300">발행 학기</dt>
+            <dt className="text-white/75">발행 학기</dt>
             <dd className="mt-1 text-[14pt] font-bold">{SITE.edition}</dd>
           </div>
           <div>
-            <dt className="text-blue-300">수록 교과목</dt>
+            <dt className="text-white/75">수록 교과목</dt>
             <dd className="mt-1 text-[14pt] font-bold">{stats.total}개</dd>
           </div>
           <div>
-            <dt className="text-blue-300">참여 단과대학</dt>
+            <dt className="text-white/75">참여 단과대학</dt>
             <dd className="mt-1 text-[14pt] font-bold">{stats.colleges}개</dd>
           </div>
         </dl>
       </section>
 
       {/* 2. 목차 */}
-      <section className="break-after-page text-[10pt] text-slate-900">
-        <h2 className="border-b-2 border-blue-800 pb-2 text-[18pt] font-extrabold text-blue-900">목차</h2>
-        {filtered && <p className="mt-2 text-[8.5pt] text-slate-500">※ 웹앱에서 선택한 필터 조건에 해당하는 교과목만 수록했습니다.</p>}
+      <section className="break-after-page text-[10pt] text-gnu-grey">
+        <h2 className="border-b-2 border-gnu-blue pb-2 text-[18pt] font-extrabold text-gnu-blue">목차</h2>
+        {filtered && <p className="mt-2 text-[8.5pt] text-gnu-grey/70">※ 웹앱에서 선택한 필터 조건에 해당하는 교과목만 수록했습니다.</p>}
         {Array.from(byCollege.entries()).map(([college, list]) => (
           <div key={college} className="mt-4 break-inside-avoid">
-            <h3 className="mb-1 text-[11pt] font-bold text-blue-800">{college}</h3>
+            <h3 className="mb-1 text-[11pt] font-bold text-gnu-blue">{college}</h3>
             <table className="sheet-table">
               <thead>
                 <tr>

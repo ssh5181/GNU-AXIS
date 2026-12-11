@@ -1,0 +1,35 @@
+/* Tailwind CSS v4 용: 앱의 메인 CSS에서 tailwindcss 다음에 import 한다.
+ *   @import 'tailwindcss';
+ *   @import './gnu-tokens.css';
+ *   @import './gnu-tailwind-v4.css';
+ * → bg-gnu-blue, text-gnu-grey, bg-ui-surface, text-ui-ink, border-ui-line, hover:bg-ui-hover 등을 쓸 수 있다.
+ */
+
+/* dark: 변형은 화면에서만 동작 (인쇄는 항상 라이트) */
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-gnu-blue: var(--gnu-blue);
+  --color-gnu-grey: var(--gnu-grey);
+  --color-gnu-silver: var(--gnu-silver);
+  --color-gnu-gold: var(--gnu-gold);
+  --color-gnu-teal: var(--gnu-teal);
+  --color-gnu-blue-tint: var(--gnu-blue-tint);
+  --color-gnu-bg: var(--gnu-bg);
+  /* 테마 대응 화면 토큰 */
+  --color-ui-bg: var(--ui-bg);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-ink: var(--ui-ink);
+  --color-ui-ink-muted: var(--ui-ink-muted);
+  --color-ui-line: var(--ui-line);
+  --color-ui-hover: var(--ui-hover);
+  --font-sans: var(--font-sans);
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--ui-ink);
+  background: var(--ui-bg);
+  word-break: keep-all;
+}

@@ -14,10 +14,10 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
   const rm = course.curriculum_roadmap;
 
   return (
-    <article className="sheet break-before-page text-[9.5pt] leading-snug text-slate-900">
+    <article className="sheet break-before-page text-[9.5pt] leading-snug text-gnu-grey">
       {/* 헤더 */}
-      <header className="border-b-2 border-blue-800 pb-2">
-        <div className="flex items-center justify-between text-[8pt] text-slate-500">
+      <header className="border-b-2 border-gnu-blue pb-2">
+        <div className="flex items-center justify-between text-[8pt] text-gnu-grey/70">
           <span>
             {ci.college} · {ci.department}
           </span>
@@ -26,8 +26,8 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
             {course.report_id}
           </span>
         </div>
-        <h2 className="mt-1 text-[16pt] font-extrabold text-blue-900">{ci.course_name_ko}</h2>
-        {ci.course_name_en && <p className="text-[9pt] text-slate-600">{ci.course_name_en}</p>}
+        <h2 className="mt-1 text-[16pt] font-extrabold text-gnu-blue">{ci.course_name_ko}</h2>
+        {ci.course_name_en && <p className="text-[9pt] text-gnu-grey/70">{ci.course_name_en}</p>}
         <div className="mt-1.5 flex flex-wrap gap-1">
           <StatusTag status={ci.operation_status} />
           {ap.aix_types.map((t, i) => (
@@ -57,7 +57,7 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
             <th>개설 학기</th>
             <td>
               {semesterLabel(ci.scheduled_sem)}
-              {ci.operated_sem && <span className="text-slate-500"> (시범 {semesterLabel(ci.operated_sem)})</span>}
+              {ci.operated_sem && <span className="text-gnu-grey/70"> (시범 {semesterLabel(ci.operated_sem)})</span>}
             </td>
           </tr>
           <tr>
@@ -87,27 +87,27 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
       <section className="mt-3 break-inside-avoid">
         <Box title={`전공-AI 연계 설계 · ${pd.linkage_models.join(" / ")}`}>
           <p>
-            <b className="text-blue-900">문제 정의</b> {pd.problem_definition}
+            <b className="text-gnu-blue">문제 정의</b> {pd.problem_definition}
           </p>
           <ol className="my-2 flex flex-wrap items-center gap-1">
             {workflowSteps(pd.linkage_workflow).map((s, i, arr) => (
               <li key={s} className="flex items-center gap-1">
-                <span className="rounded bg-blue-800 px-2 py-0.5 text-[8.5pt] font-semibold text-white">
+                <span className="rounded bg-gnu-blue px-2 py-0.5 text-[8.5pt] font-semibold text-white">
                   {i + 1}. {s}
                 </span>
-                {i < arr.length - 1 && <span className="text-blue-800">→</span>}
+                {i < arr.length - 1 && <span className="text-gnu-blue">→</span>}
               </li>
             ))}
           </ol>
           <p>
-            <b className="text-blue-900">통합 학습성과</b> {pd.integrated_outcome}
+            <b className="text-gnu-blue">통합 학습성과</b> {pd.integrated_outcome}
           </p>
         </Box>
       </section>
 
       {/* 주차별 모듈 */}
       <section className="mt-3">
-        <h3 className="sheet-h3">주차별 수업 모듈 <span className="font-normal text-slate-500">· {pd.module_summary}</span></h3>
+        <h3 className="sheet-h3">주차별 수업 모듈 <span className="font-normal text-gnu-grey/70">· {pd.module_summary}</span></h3>
         <table className="sheet-table">
           <thead>
             <tr>
@@ -141,14 +141,14 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
       <section className="mt-3 grid grid-cols-2 gap-3 break-inside-avoid">
         <Box title="학기 성적 구성">
           <WeightBars weights={as.semester_weights} />
-          <p className="mt-1.5 text-[8.5pt] text-slate-600">
+          <p className="mt-1.5 text-[8.5pt] text-gnu-grey/70">
             루브릭 내 AI·검증·윤리 비중 {as.rubric_aix_ratio ?? "-"}% · 학기 환산 AI 평가 비중{" "}
             {as.semester_aix_estimated_ratio ?? "-"}%
           </p>
         </Box>
         <Box title="AI 윤리·보안 수칙">
           <BulletList items={as.ethics_security_rules} />
-          <p className="mt-1.5 text-[8.5pt] text-slate-600">
+          <p className="mt-1.5 text-[8.5pt] text-gnu-grey/70">
             <b>피드백 분담</b> {as.ai_feedback_policy}
           </p>
         </Box>
@@ -156,24 +156,24 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
 
       {/* 배지 + 로드맵 */}
       <section className="mt-3 grid grid-cols-2 gap-3 break-inside-avoid">
-        <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-2.5">
-          <p className="text-[8pt] font-semibold text-amber-700">DIGITAL BADGE</p>
-          <p className="text-[11pt] font-bold text-slate-900">{ap.badge.name_ko}</p>
-          {ap.badge.name_en && <p className="text-[8pt] text-slate-600">{ap.badge.name_en}</p>}
+        <div className="rounded-lg border-2 border-gnu-gold bg-gnu-gold/10 p-2.5">
+          <p className="text-[8pt] font-semibold text-gnu-gold">DIGITAL BADGE</p>
+          <p className="text-[11pt] font-bold text-gnu-grey">{ap.badge.name_ko}</p>
+          {ap.badge.name_en && <p className="text-[8pt] text-gnu-grey/70">{ap.badge.name_en}</p>}
           <p className="mt-1">{ap.badge.description}</p>
           <BulletList items={ap.badge.criteria} className="mt-1" />
         </div>
         <Box title="교육과정 이수 체계">
           <Roadmap label="선수" items={rm.prereq_courses} />
           <Roadmap label="병행" items={rm.parallel_courses} />
-          <div className="my-1 rounded bg-blue-800 px-2 py-1 text-center text-[9pt] font-bold text-white">
+          <div className="my-1 rounded bg-gnu-blue px-2 py-1 text-center text-[9pt] font-bold text-white">
             {ci.course_name_ko}
           </div>
           <Roadmap label="후수" items={rm.advanced_courses} />
         </Box>
       </section>
 
-      <footer className="mt-3 flex justify-between border-t border-slate-300 pt-1 text-[7.5pt] text-slate-500">
+      <footer className="mt-3 flex justify-between border-t border-gnu-silver pt-1 text-[7.5pt] text-gnu-grey/70">
         <span>경상국립대학교 GNU-AXIS AI-X 교과목 가이드북</span>
         <span>키워드: {ap.keywords.map((k) => `#${k}`).join(" ")}</span>
       </footer>
@@ -183,7 +183,7 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-slate-300 bg-slate-50 p-2.5">
+    <div className="rounded-lg border border-gnu-silver bg-gnu-bg p-2.5">
       <h3 className="sheet-h3 mb-1">{title}</h3>
       {children}
     </div>
@@ -204,7 +204,7 @@ function Roadmap({ label, items }: { label: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <p className="text-[8.5pt]">
-      <span className="mr-1 inline-block w-8 font-semibold text-slate-600">{label}</span>
+      <span className="mr-1 inline-block w-8 font-semibold text-gnu-grey/70">{label}</span>
       {items.join(", ")}
     </p>
   );
@@ -217,7 +217,7 @@ export function WeightBars({ weights }: { weights: Array<{ item: string; weight:
       {weights.map((w) => (
         <li key={w.item} className="flex items-center gap-2">
           <span className="w-28 shrink-0 truncate">{w.item}</span>
-          <span className="h-2.5 rounded-sm bg-blue-700" style={{ width: `${(w.weight / max) * 50}%` }} />
+          <span className="h-2.5 rounded-sm bg-gnu-blue" style={{ width: `${(w.weight / max) * 50}%` }} />
           <span className="text-[8.5pt] font-semibold">{w.weight}%</span>
         </li>
       ))}

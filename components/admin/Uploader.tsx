@@ -98,9 +98,9 @@ export default function Uploader() {
   const elapsed = (j: Job) => (j.startedAt && now > j.startedAt ? Math.round((now - j.startedAt) / 1000) : 0);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-ui-line bg-ui-surface p-5">
       <h2 className="text-base font-bold">결과보고서 PDF 업로드</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ui-ink-muted">
         여러 파일을 한 번에 올릴 수 있습니다. 파싱된 결과는 <b>비공개 초안</b>으로 저장되며, 검수 후 승인해야 공개됩니다.
       </p>
       <div
@@ -119,11 +119,11 @@ export default function Uploader() {
           addFiles(e.dataTransfer.files);
         }}
         className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-10 text-center transition ${
-          dragOver ? "border-blue-500 bg-blue-50" : "border-slate-300 hover:border-blue-400 hover:bg-slate-50"
+          dragOver ? "border-gnu-blue bg-ui-hover" : "border-ui-line hover:border-gnu-blue hover:bg-ui-hover"
         }`}
       >
-        <p className="font-semibold text-slate-700">PDF를 여기로 끌어다 놓거나 클릭해서 선택</p>
-        <p className="mt-1 text-xs text-slate-500">파일당 최대 50MB · 동시에 {CONCURRENCY}건씩 처리</p>
+        <p className="font-semibold text-ui-ink">PDF를 여기로 끌어다 놓거나 클릭해서 선택</p>
+        <p className="mt-1 text-xs text-ui-ink-muted">파일당 최대 50MB · 동시에 {CONCURRENCY}건씩 처리</p>
         <input
           ref={inputRef}
           type="file"
@@ -138,7 +138,7 @@ export default function Uploader() {
       </div>
 
       {jobs.length > 0 && (
-        <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
+        <ul className="mt-4 divide-y divide-ui-line rounded-xl border border-ui-line">
           {jobs.map((j) => (
             <li key={j.key} className="px-4 py-3 text-sm">
               <div className="flex items-center justify-between gap-3">
@@ -146,10 +146,10 @@ export default function Uploader() {
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                     j.stage === "완료"
-                      ? "bg-emerald-100 text-emerald-800"
+                      ? "bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300"
                       : j.stage === "실패"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-blue-100 text-blue-800"
+                        ? "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400"
+                        : "bg-ui-hover text-gnu-blue"
                   }`}
                 >
                   {j.stage}
@@ -157,26 +157,26 @@ export default function Uploader() {
                 </span>
               </div>
               {(j.stage === "업로드" || j.stage === "AI 파싱" || j.stage === "대기") && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ui-bg">
                   {j.stage === "AI 파싱" ? (
-                    <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-500" />
+                    <div className="h-full w-1/3 animate-pulse rounded-full bg-gnu-blue" />
                   ) : (
-                    <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${j.progress}%` }} />
+                    <div className="h-full rounded-full bg-gnu-blue transition-all" style={{ width: `${j.progress}%` }} />
                   )}
                 </div>
               )}
               {j.stage === "AI 파싱" && (
-                <p className="mt-1 text-xs text-slate-500">Gemini가 보고서를 분석하고 있습니다. 보통 30초~2분 걸립니다.</p>
+                <p className="mt-1 text-xs text-ui-ink-muted">Gemini가 보고서를 분석하고 있습니다. 보통 30초~2분 걸립니다.</p>
               )}
               {j.stage === "완료" && j.courseId && (
                 <p className="mt-1 text-xs">
-                  {j.warnings ? <span className="text-amber-700">검수 경고 {j.warnings}건 · </span> : null}
-                  <Link href={`/admin/courses/${j.courseId}`} className="font-semibold text-blue-700 hover:underline">
+                  {j.warnings ? <span className="text-amber-700 dark:text-amber-300">검수 경고 {j.warnings}건 · </span> : null}
+                  <Link href={`/admin/courses/${j.courseId}`} className="font-semibold text-gnu-blue hover:underline">
                     검수 화면 열기 →
                   </Link>
                 </p>
               )}
-              {j.error && <p className="mt-1 text-xs text-red-600">{j.error}</p>}
+              {j.error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{j.error}</p>}
             </li>
           ))}
         </ul>
