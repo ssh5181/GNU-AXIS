@@ -25,16 +25,28 @@ export async function parseReportPdf(pdf: Blob, displayName: string): Promise<Co
       throw new Error("Gemini가 PDF를 처리하지 못했습니다.");
     }
 
-    const res = await ai.models.generateContent({
-      model: env.geminiModel,
-      contents: createUserContent([createPartFromUri(file.uri, "application/pdf"), FORMAT_GUIDE]),
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        responseJsonSchema: COURSE_JSON_SCHEMA,
-        temperature: 0.1,
-      },
-    });
+    const request = (model: string) =>
+      ai.models.generateContent({
+        model,
+        contents: createUserContent([createPartFromUri(file.uri!, "application/pdf"), FORMAT_GUIDE]),
+        // Gemini 3 계열은 temperature 기본값(1.0) 유지를 권장하므로 따로 지정하지 않는다.
+        config: {
+          systemInstruction: SYSTEM_PROMPT,
+          responseMimeType: "application/json",
+          responseJsonSchema: COURSE_JSON_SCHEMA,
+        },
+      });
+
+    let res;
+    try {
+      res = await request(env.geminiModel);
+    } catch (e) {
+      // 모델이 단종·미제공(404)이면 대체 모델로 한 번 더 시도
+      const fallback = env.geminiFallbackModel;
+      if (!isModelNotFound(e) || !fallback || fallback === env.geminiModel) throw e;
+      console.warn(`[gemini] ${env.geminiModel} 사용 불가, ${fallback}로 재시도`);
+      res = await request(fallback);
+    }
 
     const text = res.text;
     if (!text) {
@@ -51,4 +63,10 @@ export async function parseReportPdf(pdf: Blob, displayName: string): Promise<Co
   } finally {
     if (file.name) await ai.files.delete({ name: file.name }).catch(() => {});
   }
+}
+
+function isModelNotFound(e: unknown): boolean {
+  const status = (e as { status?: number })?.status;
+  const msg = e instanceof Error ? e.message : String(e);
+  return status === 404 || /"code":\s*404|NOT_FOUND|no longer available/i.test(msg);
 }
