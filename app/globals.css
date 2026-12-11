@@ -146,3 +146,17 @@
     color: inherit;
   }
 }
+
+/* ───────────────── 카드 3D 기울기 (components/effects/TiltEffects.tsx) ─────────────────
+ * 마우스·정밀 포인터·모션 허용 화면에서만. transform만 바꾸므로 레이아웃을 다시 계산하지 않는다.
+ * Tailwind의 hover 이동(translate)·확대(scale)는 별도 속성이라 함께 적용된다.
+ * 인쇄(print)·터치·'동작 줄이기'에서는 규칙 자체가 적용되지 않는다.
+ */
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-tilt] {
+    transform: perspective(900px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  }
+  [data-tilt-on] {
+    will-change: transform;
+  }
+}
