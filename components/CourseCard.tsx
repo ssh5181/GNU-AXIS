@@ -9,6 +9,7 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
   return (
     <Link
       href={`/courses/${course.id}`}
+      data-tilt
       className="group flex flex-col rounded-2xl border border-ui-line bg-ui-surface p-5 transition hover:-translate-y-0.5 hover:border-gnu-blue hover:shadow-md"
     >
       <div className="flex flex-wrap items-center gap-1.5">

@@ -24,6 +24,8 @@ import { SITE } from "@/lib/site";
 import { GNULogo } from "./GNULogo";
 import AxisExplainer from "./AxisExplainer";
 import { axisStepStats } from "@/lib/axis";
+import HeroParticles from "./effects/HeroParticles";
+import TiltEffects from "./effects/TiltEffects";
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
@@ -41,8 +43,9 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
     <>
       <div className="print:hidden">
         {/* 히어로 헤더 */}
-        <header className="bg-gnu-blue text-white">
-          <div className="mx-auto max-w-6xl px-5 pb-10 pt-6">
+        <header className="relative isolate overflow-hidden bg-gnu-blue text-white">
+          <HeroParticles />
+          <div className="relative mx-auto max-w-6xl px-5 pb-10 pt-6">
             <nav className="flex items-center justify-between">
               <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white/85">
                 <GNULogo variant="emblem-c" tone="white" className="h-9 w-9" />
@@ -119,6 +122,7 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
         </main>
       </div>
 
+      <TiltEffects />
       <PrintGuidebook courses={filtered} filtered={isFiltered} />
     </>
   );

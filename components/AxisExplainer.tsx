@@ -157,6 +157,7 @@ function FlowCard({
   return (
     <button
       type="button"
+      data-tilt
       {...rest}
       className={`axis-tone-${step.key} group relative flex min-h-28 flex-col overflow-hidden rounded-xl p-4 text-left outline-none transition duration-200 motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:ring-4 focus-visible:ring-gnu-gold ${
         on ? "shadow-lg ring-4 ring-gnu-blue/40 motion-safe:-translate-y-1" : "opacity-85 hover:opacity-100"
