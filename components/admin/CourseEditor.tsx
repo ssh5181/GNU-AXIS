@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { AixType, CourseData, DevType, LevelType, OperationStatus } from "@/types/course";
 import { saveCourse } from "@/app/admin/actions";
+import { unknownCollegeWarning } from "@/lib/courseUtils";
 import { publishBlockers, weightSum } from "@/lib/normalize";
 import { CheckGroup, ListField, NumberField, RowsTable, Section, SelectField, TextArea, TextField } from "./fields";
 
@@ -147,7 +148,7 @@ export default function CourseEditor({
           <SelectField label="개발 유형" value={civ.dev_type} options={DEV_TYPES} onChange={(v) => ci({ dev_type: v })} />
           <SelectField label="운영 상태" value={civ.operation_status} options={STATUSES} onChange={(v) => ci({ operation_status: v })} />
           <TextField label="교과 구분" value={civ.course_category} onChange={(v) => ci({ course_category: v })} placeholder="전공선택" />
-          <TextField label="단과대학" required value={civ.college} onChange={(v) => ci({ college: v })} />
+          <TextField label="단과대학" required value={civ.college} onChange={(v) => ci({ college: v })} warning={unknownCollegeWarning(civ.college)} />
           <TextField label="학과/학부" required value={civ.department} onChange={(v) => ci({ department: v })} />
           <TextField label="교과목명(국문)" required value={civ.course_name_ko} onChange={(v) => ci({ course_name_ko: v })} />
           <TextField label="교과목명(영문)" value={civ.course_name_en} onChange={(v) => ci({ course_name_en: v || null })} />
