@@ -26,6 +26,7 @@ import AxisExplainer from "./AxisExplainer";
 import { axisStepStats } from "@/lib/axis";
 import HeroParticles from "./effects/HeroParticles";
 import TiltEffects from "./effects/TiltEffects";
+import AiRecommend, { type AiResult } from "./AiRecommend";
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
@@ -34,6 +35,11 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const stats = courseStats(courses);
   const axisStats = useMemo(() => axisStepStats(courses), [courses]);
   const isFiltered = Object.values(filters).some(Boolean);
+  const [tab, setTab] = useState<"ai" | "manual">("ai");
+  const [aiResult, setAiResult] = useState<AiResult | null>(null);
+  const shown = tab === "ai" ? (aiResult ? aiResult.courses : sorted) : filtered;
+  const isSubset = tab === "ai" ? Boolean(aiResult) : isFiltered;
+  const reset = () => (tab === "ai" ? setAiResult(null) : setFilters(EMPTY_FILTERS));
 
   const colleges = collegeOptions(courses.map((c) => c.course_info.college));
   const semesters = uniqueSorted(courses.map((c) => c.course_info.scheduled_sem));
@@ -80,42 +86,80 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
           {/* AXIS 교육체계 소개 */}
           <AxisExplainer stats={axisStats} />
 
-          {/* 필터 바 */}
-          <section className="mt-6 rounded-2xl border border-ui-line bg-ui-surface p-4">
-            <input
-              type="search"
-              value={filters.query}
-              onChange={(e) => set("query")(e.target.value)}
-              placeholder="교과목명, 학과, 교수명, 키워드로 검색"
-              className="w-full rounded-lg border border-ui-line px-4 py-2.5 text-sm outline-none focus:border-gnu-blue focus:ring-2 focus:ring-gnu-blue/20"
-            />
-            <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
-              <Select label="단과대학" value={filters.college} onChange={set("college")} options={colleges.map((c) => [c, c])} />
-              <Select label="AI-X 유형" value={filters.aixType} onChange={set("aixType")} options={AIX_TYPES.map((t) => [t, t])} />
-              <Select label="목표 역량 수준" value={filters.level} onChange={set("level")} options={LEVELS.map((l) => [l, l])} />
-              <Select label="운영 상태" value={filters.status} onChange={set("status")} options={STATUSES.map((s) => [s, statusShort(s)])} />
-              <Select label="개설 학기" value={filters.semester} onChange={set("semester")} options={semesters.map((s) => [s, semesterLabel(s)])} />
+          {/* 교과목 찾기: AI 추천(기본) / 직접 찾기(필터) */}
+          <section className="mt-6 rounded-2xl border border-ui-line bg-ui-surface p-4 sm:p-6">
+            <div role="tablist" aria-label="교과목 찾기 방식" className="mb-5 inline-flex rounded-xl bg-ui-bg p-1 text-sm font-semibold">
+              <Tab active={tab === "ai"} onClick={() => setTab("ai")}>
+                AI 추천
+              </Tab>
+              <Tab active={tab === "manual"} onClick={() => setTab("manual")}>
+                직접 찾기
+              </Tab>
             </div>
-            <div className="mt-3 flex items-center justify-between text-sm text-ui-ink-muted">
+
+            {tab === "ai" ? (
+              <AiRecommend courses={sorted} onResult={setAiResult} />
+            ) : (
+              <>
+                <input
+                  type="search"
+                  value={filters.query}
+                  onChange={(e) => set("query")(e.target.value)}
+                  placeholder="교과목명, 학과, 교수명, 키워드로 검색"
+                  className="w-full rounded-lg border border-ui-line bg-ui-surface px-4 py-2.5 text-sm text-ui-ink outline-none focus:border-gnu-blue focus:ring-2 focus:ring-gnu-blue/20"
+                />
+                <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
+                  <Select label="단과대학" value={filters.college} onChange={set("college")} options={colleges.map((c) => [c, c])} />
+                  <Select label="AI-X 유형" value={filters.aixType} onChange={set("aixType")} options={AIX_TYPES.map((t) => [t, t])} />
+                  <Select label="목표 역량 수준" value={filters.level} onChange={set("level")} options={LEVELS.map((l) => [l, l])} />
+                  <Select label="운영 상태" value={filters.status} onChange={set("status")} options={STATUSES.map((s) => [s, statusShort(s)])} />
+                  <Select label="개설 학기" value={filters.semester} onChange={set("semester")} options={semesters.map((s) => [s, semesterLabel(s)])} />
+                </div>
+              </>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ui-line pt-3 text-sm text-ui-ink-muted">
               <span>
-                <b className="text-gnu-blue">{filtered.length}</b>개 교과목
-                {isFiltered && " (필터 적용됨 · 인쇄 시 이 목록만 수록)"}
+                {tab === "ai" && aiResult ? (
+                  <>
+                    {aiResult.source === "ai" ? "AI 추천" : "키워드 검색"} <b className="text-gnu-blue">{shown.length}</b>개
+                    {" · "}“{aiResult.query}”{shown.length > 0 && " (인쇄 시 이 목록만 수록)"}
+                  </>
+                ) : (
+                  <>
+                    <b className="text-gnu-blue">{shown.length}</b>개 교과목
+                    {isSubset && " (필터 적용됨 · 인쇄 시 이 목록만 수록)"}
+                  </>
+                )}
               </span>
-              {isFiltered && (
-                <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="font-medium text-gnu-blue hover:underline">
-                  필터 초기화
+              {isSubset && (
+                <button type="button" onClick={reset} className="font-medium text-gnu-blue hover:underline">
+                  {tab === "ai" ? "전체 교과목 보기" : "필터 초기화"}
                 </button>
               )}
             </div>
+            {tab === "ai" && aiResult?.source === "keyword" && (
+              <p role="status" className="mt-2 rounded-lg bg-ui-bg px-3 py-2 text-xs text-ui-ink-muted">
+                지금은 AI 추천을 사용할 수 없어 입력한 단어로 찾은 결과를 보여 드려요.
+              </p>
+            )}
           </section>
 
           {/* 카드 그리드 */}
-          {filtered.length ? (
+          {shown.length ? (
             <section className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((c) => (
+              {shown.map((c) => (
                 <CourseCard key={c.id} course={c} />
               ))}
             </section>
+          ) : tab === "ai" && aiResult ? (
+            <p className="mt-16 text-center text-ui-ink-muted">
+              딱 맞는 교과목을 찾지 못했어요. 조금 다르게 적어 보거나{" "}
+              <button type="button" onClick={() => setTab("manual")} className="font-medium text-gnu-blue hover:underline">
+                직접 찾기
+              </button>
+              에서 조건을 골라 보세요.
+            </p>
           ) : (
             <p className="mt-16 text-center text-ui-ink-muted">조건에 맞는 교과목이 없습니다.</p>
           )}
@@ -123,7 +167,7 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
       </div>
 
       <TiltEffects />
-      <PrintGuidebook courses={filtered} filtered={isFiltered} />
+      <PrintGuidebook courses={shown.length ? shown : sorted} filtered={isSubset && shown.length > 0} />
     </>
   );
 }
@@ -134,6 +178,22 @@ function Stat({ label, value }: { label: string; value: number }) {
       <p className="text-xs text-white/80">{label}</p>
       <p className="text-2xl font-extrabold">{value}</p>
     </div>
+  );
+}
+
+function Tab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={`rounded-lg px-4 py-1.5 transition-colors ${
+        active ? "bg-gnu-blue text-white" : "text-ui-ink-muted hover:text-ui-ink"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
