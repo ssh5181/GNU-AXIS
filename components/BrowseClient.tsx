@@ -20,7 +20,7 @@ import CourseCard from "./CourseCard";
 import PrintButton from "./PrintButton";
 import PrintGuidebook from "./PrintGuidebook";
 import Link from "next/link";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 import { GNULogo } from "./GNULogo";
 import AxisExplainer from "./AxisExplainer";
 import { axisStepStats } from "@/lib/axis";
@@ -89,7 +89,7 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
             <div className="mt-6 flex flex-wrap gap-3">
               <Stat label="누적 교과목" value={stats.total} />
               <Stat label="참여 단과대학" value={stats.colleges} />
-              <Stat label="디지털 배지 연계" value={stats.badges} />
+              {FEATURES.digitalBadge && <Stat label="디지털 배지 연계" value={stats.badges} />}
             </div>
           </div>
         </header>

@@ -6,6 +6,7 @@ import PrintButton from "./PrintButton";
 import { WeightBars } from "./CourseSheet";
 import { GNULogo } from "./GNULogo";
 import CourseAxis from "./CourseAxis";
+import { FEATURES } from "@/lib/site";
 
 export default function CourseDetail({ course }: { course: PublicCourse }) {
   const ci = course.course_info;
@@ -156,7 +157,8 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
         </div>
 
         {/* 배지 & 로드맵 */}
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className={`grid gap-6 ${FEATURES.digitalBadge ? "md:grid-cols-2" : ""}`}>
+          {FEATURES.digitalBadge && (
           <div id="axis-s" className="scroll-mt-6 rounded-2xl border-2 border-gnu-gold bg-gnu-gold/10 p-6">
             <p className="text-xs font-bold tracking-widest text-gnu-gold">DIGITAL BADGE</p>
             <p className="mt-1 text-xl font-extrabold">{ap.badge.name_ko}</p>
@@ -172,6 +174,8 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
               ))}
             </ul>
           </div>
+          )}
+          <div id={FEATURES.digitalBadge ? undefined : "axis-s"} className="scroll-mt-6">
           <Card title="교육과정 이수 체계">
             <div className="flex flex-col items-stretch gap-2 text-sm">
               <RoadmapRow label="선수" items={rm.prereq_courses} />
@@ -186,6 +190,7 @@ export default function CourseDetail({ course }: { course: PublicCourse }) {
               <RoadmapRow label="후수" items={rm.advanced_courses} />
             </div>
           </Card>
+          </div>
         </div>
 
         <div className="flex items-center justify-between border-t border-ui-line pt-4 text-xs text-ui-ink-muted">

@@ -1,4 +1,5 @@
 import type { PublicCourse } from "@/types/course";
+import { FEATURES } from "./site";
 
 /**
  * 경상국립대학교 AXIS 교육체계 문구 (웹 메인 섹션 · 상세 페이지 · 인쇄 가이드북 공통).
@@ -57,8 +58,9 @@ export const AXIS_STEPS: AxisStep[] = [
     mark: "S",
     en: "Success in career",
     title: "학생 AI 역량 학습 성과 연계 진로 개척 능력 함양",
-    desc: "AI 역량 획득과 디지털 배지 발급",
-    guideFields: ["디지털 배지 · 취득 조건", "교육과정 이수 체계"],
+    // 디지털 배지는 운영 전이라 FEATURES.digitalBadge가 꺼져 있으면 문구에서 뺀다
+    desc: FEATURES.digitalBadge ? "AI 역량 획득과 디지털 배지 발급" : undefined,
+    guideFields: FEATURES.digitalBadge ? ["디지털 배지 · 취득 조건", "교육과정 이수 체계"] : ["교육과정 이수 체계"],
   },
 ];
 
@@ -76,6 +78,10 @@ export function axisStepStats(courses: PublicCourse[]): Record<AxisKey, { value:
   const ratios = courses.map((c) => c.assessment.rubric_aix_ratio).filter((r): r is number => r != null);
   const avg = ratios.length ? Math.round(ratios.reduce((a, b) => a + b, 0) / ratios.length) : null;
   const badges = courses.filter((c) => c.aix_profile.badge.name_ko.trim()).length;
+  const roadmaps = courses.filter((c) => {
+    const rm = c.curriculum_roadmap;
+    return rm.prereq_courses.length + rm.parallel_courses.length + rm.advanced_courses.length > 0;
+  }).length;
   const levels = courses.filter((c) => c.aix_profile.student_target_level.overall_level.trim()).length;
 
   return {
@@ -83,7 +89,9 @@ export function axisStepStats(courses: PublicCourse[]): Record<AxisKey, { value:
     a: { value: `${models.size}종`, label: "전공-AI 연계 모델" },
     x: { value: `${courses.length}개`, label: "AI 융합 모듈을 운영하는 교과목" },
     i: { value: avg != null ? `${avg}%` : "-", label: "루브릭 내 AI·검증·윤리 평균 비중" },
-    s: { value: `${badges}개`, label: "디지털 배지 연계 교과목" },
+    s: FEATURES.digitalBadge
+      ? { value: `${badges}개`, label: "디지털 배지 연계 교과목" }
+      : { value: `${roadmaps}개`, label: "교육과정 이수 체계를 갖춘 교과목" },
   };
 }
 
@@ -100,6 +108,16 @@ export function courseAxisSummary(course: PublicCourse): Record<Exclude<AxisKey,
       sub: as.ai_feedback_policy || undefined,
       anchor: "axis-i",
     },
-    s: { text: ap.badge.name_ko || "-", sub: ap.badge.name_en ?? undefined, anchor: "axis-s" },
+    s: FEATURES.digitalBadge
+      ? { text: ap.badge.name_ko || "-", sub: ap.badge.name_en ?? undefined, anchor: "axis-s" }
+      : {
+          text: course.curriculum_roadmap.advanced_courses.length
+            ? `후수 ${course.curriculum_roadmap.advanced_courses.join(", ")}`
+            : "교육과정 이수 체계",
+          sub: course.curriculum_roadmap.prereq_courses.length
+            ? `선수 ${course.curriculum_roadmap.prereq_courses.join(", ")}`
+            : undefined,
+          anchor: "axis-s",
+        },
   };
 }

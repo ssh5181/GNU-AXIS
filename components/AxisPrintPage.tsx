@@ -1,5 +1,6 @@
 import { AXIS_FLOW, AXIS_FOUNDATION, AXIS_INTRO, AXIS_STEPS, type AxisStep } from "@/lib/axis";
 import { AxisIcon } from "./AxisIcon";
+import { FEATURES } from "@/lib/site";
 
 /** 인쇄 가이드북 2페이지: AXIS 교육체계 소개 (표지 다음, 목차 앞). 항상 라이트 고정색. */
 export default function AxisPrintPage() {
@@ -61,7 +62,7 @@ export default function AxisPrintPage() {
 
       <p className="mt-5 rounded-[2mm] bg-gnu-blue-tint px-[4mm] py-[3mm] text-[9pt]">
         이어지는 교과목별 상세 시트는 위 단계 순서에 따라 전공-AI 연계 설계(A), AI 융합 수업 모듈(X), AI 활용 평가·피드백(I),
-        디지털 배지와 이수 체계(S)를 담고 있습니다.
+        {FEATURES.digitalBadge ? "디지털 배지와 이수 체계(S)" : "교육과정 이수 체계(S)"}를 담고 있습니다.
       </p>
     </section>
   );

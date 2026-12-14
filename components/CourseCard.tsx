@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PublicCourse } from "@/types/course";
 import type { ReasonTag } from "@/lib/reasons";
 import { hoursLabel } from "@/lib/courseUtils";
+import { FEATURES } from "@/lib/site";
 import { AixTypeTag, DeptTag, KeywordTag, StatusTag } from "./Tags";
 
 export default function CourseCard({ course, reasons }: { course: PublicCourse; reasons?: ReasonTag[] }) {
@@ -44,7 +45,7 @@ export default function CourseCard({ course, reasons }: { course: PublicCourse; 
         <Row label="학점/시수" value={hoursLabel(course)} />
         <Row label="담당교원" value={ci.professor_name} />
         <Row label="연계 모델" value={course.pedagogy.linkage_models.join(", ")} />
-        <Row label="디지털 배지" value={ap.badge.name_ko} />
+        {FEATURES.digitalBadge && <Row label="디지털 배지" value={ap.badge.name_ko} />}
       </dl>
 
       <div className="mt-auto flex flex-wrap gap-x-2 gap-y-1 pt-4">
