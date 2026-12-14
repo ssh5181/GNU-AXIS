@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import type { PublicCourse } from "@/types/course";
 import { keywordSearch } from "@/lib/keywordSearch";
 import { MAX_QUERY_LENGTH } from "@/lib/recommendCore";
-import { buildReasonTags, type ReasonInput, type ReasonTag } from "@/lib/reasons";
+import type { ReasonTag } from "@/lib/reasons";
+import { resolveClientItems } from "@/lib/recommendClient";
 import type { Level } from "@/lib/diagnosis";
 
 export interface AiResult {
@@ -63,21 +64,7 @@ export default function AiRecommend({
       });
       if (!res.ok) throw new Error(String(res.status));
       const { items } = (await res.json()) as { items?: unknown };
-      if (!Array.isArray(items)) throw new Error("bad response");
-      const byId = new Map(courses.map((c) => [c.id, c]));
-      const picked: PublicCourse[] = [];
-      const tags: Record<string, ReasonTag[]> = {};
-      for (const it of items as Array<Partial<ReasonInput> & { id?: unknown }>) {
-        const course = typeof it?.id === "string" ? byId.get(it.id) : undefined;
-        if (!course || tags[course.id]) continue;
-        picked.push(course);
-        // 서버가 검증한 근거라도, 표시 직전에 이 브라우저의 교과목 데이터로 한 번 더 확인해 태그를 만든다
-        tags[course.id] = buildReasonTags(course, {
-          codes: Array.isArray(it.codes) ? it.codes.filter((c) => typeof c === "string") : [],
-          aixType: typeof it.aixType === "string" ? it.aixType : undefined,
-          keywords: Array.isArray(it.keywords) ? it.keywords.filter((k) => typeof k === "string") : [],
-        });
-      }
+      const { courses: picked, tags } = resolveClientItems(items, courses);
       onResult({ query: q, courses: picked, tags, source: "ai" });
     } catch {
       onResult({ query: q, courses: keywordSearch(courses, q), tags: {}, source: "keyword" });

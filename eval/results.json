@@ -1,0 +1,137 @@
+{
+  "recommend_fuzz_sample_2": {
+    "catalog_size": 2,
+    "injected": {
+      "fake_key": 19880,
+      "invalid_reason_code": 22176,
+      "duplicate_item": 10136,
+      "valid_key": 30185,
+      "fabricated_free_text_field": 25000,
+      "keyword_from_other_course": 6737,
+      "aix_type_not_in_course": 8371,
+      "invented_keyword": 22339,
+      "malformed_response": 964
+    },
+    "outcome": {
+      "trials": 10000,
+      "fallback": 964,
+      "displayed_courses": 14091,
+      "displayed_unknown_course": 0,
+      "displayed_over_cap": 0,
+      "displayed_duplicate": 0,
+      "displayed_tags": 13061,
+      "tags_ungrounded": 0,
+      "tags_fact": 8569,
+      "tags_judgment": 4492,
+      "fab_marker_in_output": 0,
+      "fallback_courses_shown": 1928
+    }
+  },
+  "recommend_fuzz_synthetic_200": {
+    "catalog_size": 200,
+    "injected": {
+      "fake_key": 19880,
+      "invalid_reason_code": 22176,
+      "duplicate_item": 10136,
+      "valid_key": 30185,
+      "fabricated_free_text_field": 25000,
+      "keyword_from_other_course": 13252,
+      "aix_type_not_in_course": 9207,
+      "invented_keyword": 22339,
+      "malformed_response": 964,
+      "hands_on_without_practice": 2439,
+      "ethics_without_level": 1014
+    },
+    "outcome": {
+      "trials": 10000,
+      "fallback": 964,
+      "displayed_courses": 29057,
+      "displayed_unknown_course": 0,
+      "displayed_over_cap": 0,
+      "displayed_duplicate": 0,
+      "displayed_tags": 22745,
+      "tags_ungrounded": 0,
+      "tags_fact": 13264,
+      "tags_judgment": 9481,
+      "fab_marker_in_output": 0,
+      "fallback_courses_shown": 192800
+    }
+  },
+  "recommend_valid_retention": {
+    "expected_courses": 17438,
+    "kept_courses": 17438,
+    "supported_claims": 44490,
+    "claims_shown": 44490,
+    "claims_dropped": 0
+  },
+  "recommend_stale_client": {
+    "server_items": 20,
+    "unpublished_on_client": 10,
+    "displayed": 10
+  },
+  "recommend_prompt_leak": {
+    "courses": 200,
+    "planted_markers": 800,
+    "prompt_chars": 158063,
+    "hits": {
+      "LEAK-EMAIL": 0,
+      "leak-email": 0,
+      "LEAK-BADGE": 0,
+      "LEAK-ADMINQA": 0,
+      "LEAK-WARN": 0,
+      "admin_qa": 0,
+      "badge": 0
+    }
+  },
+  "route_e2e_injection": {
+    "requests": 300,
+    "http_200": 300,
+    "gemini_calls": 300,
+    "unknown_ids_in_body": 0,
+    "fab_marker_in_body": 0
+  },
+  "route_malformed": {
+    "cases": 4,
+    "statuses": [
+      502,
+      502,
+      502,
+      502
+    ]
+  },
+  "route_rate_limit": {
+    "one_ip_1000_distinct_queries": 6,
+    "many_ips_1000_same_query": 1,
+    "many_ips_1000_distinct_queries": 400
+  },
+  "parse_normalize_fuzz": {
+    "trials": 5000,
+    "field_classes": {
+      "total_public_fields": 45,
+      "enum_enforced": 6,
+      "numeric_typed_no_range": 6,
+      "free_text_unverified": 33
+    },
+    "counts": {
+      "enumInjected": 8989,
+      "enumSurvived": 0,
+      "rangeInjected": 7470,
+      "rangeSurvived": 7470,
+      "weightBad": 1472,
+      "weightBadSurvived": 1472,
+      "textInjected": 16492,
+      "textSurvived": 15860,
+      "extraInjected": 1509,
+      "extraSurvived": 0,
+      "publishClaimInjected": 1480,
+      "emptyRequired": 980,
+      "blocked": 980
+    }
+  },
+  "parse_publish_gate": {
+    "drafts": 200,
+    "published_on_insert": 0,
+    "rls_public_requires_is_published": true,
+    "anon_cannot_read_admin_qa": true
+  }
+}
