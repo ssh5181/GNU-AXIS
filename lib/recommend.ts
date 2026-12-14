@@ -10,28 +10,28 @@ import {
   catalogFingerprint,
   recommendSchema,
   resolveRecommendation,
+  type RecommendItem,
 } from "./recommendCore";
 
 /** Gemini 응답 대기 한도. 넘기면 실패로 보고 화면이 키워드 검색으로 넘어간다. */
 const TIMEOUT_MS = 12_000;
 
 /** 같은 질문은 다시 묻지 않는다 (속도·비용). 카탈로그가 바뀌면 키가 달라진다. */
-const cache = new Map<string, string[]>();
+const cache = new Map<string, RecommendItem[]>();
 const CACHE_MAX = 300;
 
-export function cachedRecommendation(courses: readonly PublicCourse[], query: string): string[] | undefined {
-  const hit = cache.get(cacheKey(courses, query));
-  return hit && [...hit];
+export function cachedRecommendation(courses: readonly PublicCourse[], query: string): RecommendItem[] | undefined {
+  return cache.get(cacheKey(courses, query));
 }
 
 const cacheKey = (courses: readonly PublicCourse[], query: string) =>
   `${catalogFingerprint(courses)}\u0000${query.toLowerCase()}`;
 
 /**
- * 학생 요청에 맞는 교과목 ID 목록 (잘 맞는 순).
+ * 학생 요청에 맞는 교과목과 근거 코드 (잘 맞는 순).
  * 반환값은 언제나 `courses` 안에 있는 ID뿐이다. 모델 문장은 화면에 쓰지 않는다.
  */
-export async function recommendCourses(courses: readonly PublicCourse[], query: string): Promise<string[]> {
+export async function recommendCourses(courses: readonly PublicCourse[], query: string): Promise<RecommendItem[]> {
   if (!courses.length) return [];
   const catalog = buildCatalog(courses);
   const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
@@ -43,10 +43,9 @@ export async function recommendCourses(courses: readonly PublicCourse[], query: 
       config: {
         systemInstruction: RECOMMEND_SYSTEM_PROMPT,
         responseMimeType: "application/json",
-        responseJsonSchema: recommendSchema(catalog.keys),
+        responseJsonSchema: recommendSchema(catalog),
         // 고르기만 하면 되는 일이라 생각 단계를 줄여 응답을 빠르게 한다.
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        maxOutputTokens: 512,
         abortSignal: AbortSignal.timeout(TIMEOUT_MS),
       },
     });
@@ -61,9 +60,9 @@ export async function recommendCourses(courses: readonly PublicCourse[], query: 
     res = await request(fallback);
   }
 
-  const ids = resolveRecommendation(res.text, catalog);
+  const items = resolveRecommendation(res.text, catalog, courses);
 
   if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
-  cache.set(cacheKey(courses, query), ids);
-  return ids;
+  cache.set(cacheKey(courses, query), items);
+  return items;
 }

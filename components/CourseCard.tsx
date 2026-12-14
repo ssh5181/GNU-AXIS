@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { PublicCourse } from "@/types/course";
+import type { ReasonTag } from "@/lib/reasons";
 import { hoursLabel } from "@/lib/courseUtils";
 import { AixTypeTag, DeptTag, KeywordTag, StatusTag } from "./Tags";
 
-export default function CourseCard({ course }: { course: PublicCourse }) {
+export default function CourseCard({ course, reasons }: { course: PublicCourse; reasons?: ReasonTag[] }) {
   const ci = course.course_info;
   const ap = course.aix_profile;
   return (
@@ -12,6 +13,19 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
       data-tilt
       className="group flex flex-col rounded-2xl border border-ui-line bg-ui-surface p-5 transition hover:-translate-y-0.5 hover:border-gnu-blue hover:shadow-md"
     >
+      {reasons && reasons.length > 0 && (
+        <div className="-mx-1 mb-3 flex flex-wrap items-center gap-1.5 rounded-xl bg-gnu-blue/10 px-2.5 py-2">
+          <span className="text-[11px] font-bold text-gnu-blue">추천 이유</span>
+          {reasons.map((r) => (
+            <span
+              key={r.label}
+              className="rounded-full bg-ui-surface px-2 py-0.5 text-[11px] font-medium text-ui-ink ring-1 ring-gnu-blue/30"
+            >
+              {r.label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-1.5">
         <DeptTag college={ci.college} department={ci.department} />
         <StatusTag status={ci.operation_status} />

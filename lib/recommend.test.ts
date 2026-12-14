@@ -13,34 +13,52 @@ import {
 import { keywordSearch, tokenize } from "./keywordSearch";
 import { RateLimiter } from "./rateLimit";
 import { EXAMPLE_PROMPTS } from "@/components/AiRecommend";
+import { REASON_CODES } from "./reasons";
 
 const courses = sampleCourses.map(toPublicForTest);
 const catalog = buildCatalog(courses);
 
 describe("근거 기반 추천: 환각 차단", () => {
-  it("응답 스키마는 카탈로그 키만 enum으로 허용한다", () => {
-    const s = recommendSchema(catalog.keys);
-    expect(s.properties.course_keys.items.enum).toEqual(courses.map((_, i) => `C${i + 1}`));
-    expect(s.properties.course_keys.maxItems).toBe(MAX_RECOMMENDATIONS);
+  it("응답 스키마는 카탈로그 키와 정해진 근거 코드만 enum으로 허용한다", () => {
+    const s = recommendSchema(catalog);
+    const item = s.properties.recommendations.items.properties;
+    expect(item.key.enum).toEqual(courses.map((_, i) => `C${i + 1}`));
+    expect(item.reasons.items.enum).toEqual([...REASON_CODES]);
+    expect(s.properties.recommendations.maxItems).toBe(MAX_RECOMMENDATIONS);
   });
 
-  it("모르는 키·중복·문자열 아닌 값은 버리고 실제 ID로 바꾼다", () => {
-    const ids = resolveRecommendation(
-      JSON.stringify({ course_keys: ["C2", "C99", "C2", 3, "가짜 교과목", " C1 "] }),
+  it("모르는 키·중복·잘못된 근거 코드·남의 키워드는 버리고 실제 ID로 바꾼다", () => {
+    const [a, b] = courses;
+    const otherKw = b.aix_profile.keywords[0];
+    const items = resolveRecommendation(
+      JSON.stringify({
+        recommendations: [
+          { key: "C2", reasons: ["topic", "made_up", "topic"], keywords: [otherKw, "가짜키워드"] },
+          { key: "C99", reasons: ["major"] },
+          { key: "C2", reasons: ["level"] },
+          { key: 3, reasons: [] },
+          { key: " C1 ", reasons: ["aix_type"], aix_type: "AI 창작·설계형", keywords: [otherKw] },
+        ],
+      }),
       catalog,
+      courses,
     );
-    expect(ids).toEqual([courses[1].id, courses[0].id]);
-    ids.forEach((id) => expect(courses.some((c) => c.id === id)).toBe(true));
+    expect(items.map((i) => i.id)).toEqual([b.id, a.id]);
+    expect(items[0].codes).toEqual(["topic"]);
+    expect(items[0].keywords).toEqual([otherKw]);
+    // C1에 없는 유형·키워드는 버린다
+    expect(items[1].aixType).toBeUndefined();
+    expect(items[1].keywords).toEqual(a.aix_profile.keywords.includes(otherKw) ? [otherKw] : []);
   });
 
   it("형식이 깨진 응답은 예외 (화면은 키워드 검색으로 전환)", () => {
-    expect(() => resolveRecommendation(undefined, catalog)).toThrow();
-    expect(() => resolveRecommendation("not json", catalog)).toThrow();
-    expect(() => resolveRecommendation('{"courses":["C1"]}', catalog)).toThrow();
+    expect(() => resolveRecommendation(undefined, catalog, courses)).toThrow();
+    expect(() => resolveRecommendation("not json", catalog, courses)).toThrow();
+    expect(() => resolveRecommendation('{"course_keys":["C1"]}', catalog, courses)).toThrow();
   });
 
   it("빈 배열은 '맞는 교과목 없음'으로 정상 처리", () => {
-    expect(resolveRecommendation('{"course_keys":[]}', catalog)).toEqual([]);
+    expect(resolveRecommendation('{"recommendations":[]}', catalog, courses)).toEqual([]);
   });
 
   it("프롬프트에 관리자 정보·교수 이메일·디지털 배지가 들어가지 않는다", () => {
