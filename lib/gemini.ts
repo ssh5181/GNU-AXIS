@@ -65,7 +65,7 @@ export async function parseReportPdf(pdf: Blob, displayName: string): Promise<Co
   }
 }
 
-function isModelNotFound(e: unknown): boolean {
+export function isModelNotFound(e: unknown): boolean {
   const status = (e as { status?: number })?.status;
   const msg = e instanceof Error ? e.message : String(e);
   return status === 404 || /"code":\s*404|NOT_FOUND|no longer available/i.test(msg);
