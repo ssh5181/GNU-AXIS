@@ -20,13 +20,22 @@ import CourseCard from "./CourseCard";
 import PrintButton from "./PrintButton";
 import PrintGuidebook from "./PrintGuidebook";
 import Link from "next/link";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 import { GNULogo } from "./GNULogo";
 import AxisExplainer from "./AxisExplainer";
 import { axisStepStats } from "@/lib/axis";
 import HeroParticles from "./effects/HeroParticles";
 import TiltEffects from "./effects/TiltEffects";
 import AiRecommend, { type AiResult } from "./AiRecommend";
+import SelfDiagnosis from "./SelfDiagnosis";
+import { LEVEL_NAME } from "@/lib/reasons";
+import { LEVEL_DESCRIPTION } from "@/lib/diagnosis";
+
+const SOURCE_LABEL: Record<AiResult["source"], string> = {
+  ai: "AI 추천",
+  keyword: "키워드 검색",
+  diagnosis: "자가진단 추천",
+};
 
 export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const [filters, setFilters] = useState<CourseFilters>(EMPTY_FILTERS);
@@ -35,11 +44,14 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
   const stats = courseStats(courses);
   const axisStats = useMemo(() => axisStepStats(courses), [courses]);
   const isFiltered = Object.values(filters).some(Boolean);
-  const [tab, setTab] = useState<"ai" | "manual">("ai");
+  const [tab, setTab] = useState<"ai" | "diagnosis" | "manual">("ai");
   const [aiResult, setAiResult] = useState<AiResult | null>(null);
-  const shown = tab === "ai" ? (aiResult ? aiResult.courses : sorted) : filtered;
-  const isSubset = tab === "ai" ? Boolean(aiResult) : isFiltered;
-  const reset = () => (tab === "ai" ? setAiResult(null) : setFilters(EMPTY_FILTERS));
+  const [diagResult, setDiagResult] = useState<AiResult | null>(null);
+  const result = tab === "ai" ? aiResult : tab === "diagnosis" ? diagResult : null;
+  const shown = tab === "manual" ? filtered : (result?.courses ?? sorted);
+  const isSubset = tab === "manual" ? isFiltered : Boolean(result);
+  const reset = () =>
+    tab === "ai" ? setAiResult(null) : tab === "diagnosis" ? setDiagResult(null) : setFilters(EMPTY_FILTERS);
 
   const colleges = collegeOptions(courses.map((c) => c.course_info.college));
   const semesters = uniqueSorted(courses.map((c) => c.course_info.scheduled_sem));
@@ -77,7 +89,7 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
             <div className="mt-6 flex flex-wrap gap-3">
               <Stat label="누적 교과목" value={stats.total} />
               <Stat label="참여 단과대학" value={stats.colleges} />
-              <Stat label="디지털 배지 연계" value={stats.badges} />
+              {FEATURES.digitalBadge && <Stat label="디지털 배지 연계" value={stats.badges} />}
             </div>
           </div>
         </header>
@@ -92,6 +104,9 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               <Tab active={tab === "ai"} onClick={() => setTab("ai")}>
                 AI 추천
               </Tab>
+              <Tab active={tab === "diagnosis"} onClick={() => setTab("diagnosis")}>
+                30초 자가진단
+              </Tab>
               <Tab active={tab === "manual"} onClick={() => setTab("manual")}>
                 직접 찾기
               </Tab>
@@ -99,6 +114,8 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
 
             {tab === "ai" ? (
               <AiRecommend courses={sorted} onResult={setAiResult} />
+            ) : tab === "diagnosis" ? (
+              <SelfDiagnosis courses={sorted} onResult={setDiagResult} />
             ) : (
               <>
                 <input
@@ -120,10 +137,12 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ui-line pt-3 text-sm text-ui-ink-muted">
               <span>
-                {tab === "ai" && aiResult ? (
+                {result ? (
                   <>
-                    {aiResult.source === "ai" ? "AI 추천" : "키워드 검색"} <b className="text-gnu-blue">{shown.length}</b>개
-                    {" · "}“{aiResult.query}”{shown.length > 0 && " (인쇄 시 이 목록만 수록)"}
+                    {SOURCE_LABEL[result.source]} <b className="text-gnu-blue">{shown.length}</b>개
+                    {" · "}
+                    {result.source === "diagnosis" ? result.query : `“${result.query}”`}
+                    {shown.length > 0 && " (인쇄 시 이 목록만 수록)"}
                   </>
                 ) : (
                   <>
@@ -134,11 +153,19 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               </span>
               {isSubset && (
                 <button type="button" onClick={reset} className="font-medium text-gnu-blue hover:underline">
-                  {tab === "ai" ? "전체 교과목 보기" : "필터 초기화"}
+                  {tab === "manual" ? "필터 초기화" : "전체 교과목 보기"}
                 </button>
               )}
             </div>
-            {tab === "ai" && aiResult?.source === "keyword" && (
+            {result?.level && (
+              <p role="status" className="mt-3 rounded-lg bg-gnu-blue/10 px-3 py-2 text-sm text-ui-ink">
+                <b className="text-gnu-blue">
+                  예상 역량 수준 {result.level} {LEVEL_NAME[result.level]}
+                </b>{" "}
+                · {LEVEL_DESCRIPTION[result.level]}
+              </p>
+            )}
+            {result?.source === "keyword" && (
               <p role="status" className="mt-2 rounded-lg bg-ui-bg px-3 py-2 text-xs text-ui-ink-muted">
                 지금은 AI 추천을 사용할 수 없어 입력한 단어로 찾은 결과를 보여 드려요.
               </p>
@@ -149,12 +176,12 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
           {shown.length ? (
             <section className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((c) => (
-                <CourseCard key={c.id} course={c} />
+                <CourseCard key={c.id} course={c} reasons={result?.tags[c.id]} />
               ))}
             </section>
-          ) : tab === "ai" && aiResult ? (
+          ) : result ? (
             <p className="mt-16 text-center text-ui-ink-muted">
-              딱 맞는 교과목을 찾지 못했어요. 조금 다르게 적어 보거나{" "}
+              딱 맞는 교과목을 찾지 못했어요. {tab === "ai" ? "조금 다르게 적어 보거나" : "답을 바꿔 보거나"}{" "}
               <button type="button" onClick={() => setTab("manual")} className="font-medium text-gnu-blue hover:underline">
                 직접 찾기
               </button>

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { PublicCourse } from "@/types/course";
+import type { ReasonTag } from "@/lib/reasons";
 import { hoursLabel } from "@/lib/courseUtils";
+import { FEATURES } from "@/lib/site";
 import { AixTypeTag, DeptTag, KeywordTag, StatusTag } from "./Tags";
 
-export default function CourseCard({ course }: { course: PublicCourse }) {
+export default function CourseCard({ course, reasons }: { course: PublicCourse; reasons?: ReasonTag[] }) {
   const ci = course.course_info;
   const ap = course.aix_profile;
   return (
@@ -12,6 +14,19 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
       data-tilt
       className="group flex flex-col rounded-2xl border border-ui-line bg-ui-surface p-5 transition hover:-translate-y-0.5 hover:border-gnu-blue hover:shadow-md"
     >
+      {reasons && reasons.length > 0 && (
+        <div className="-mx-1 mb-3 flex flex-wrap items-center gap-1.5 rounded-xl bg-gnu-blue/10 px-2.5 py-2">
+          <span className="text-[11px] font-bold text-gnu-blue">추천 이유</span>
+          {reasons.map((r) => (
+            <span
+              key={r.label}
+              className="rounded-full bg-ui-surface px-2 py-0.5 text-[11px] font-medium text-ui-ink ring-1 ring-gnu-blue/30"
+            >
+              {r.label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-1.5">
         <DeptTag college={ci.college} department={ci.department} />
         <StatusTag status={ci.operation_status} />
@@ -30,7 +45,7 @@ export default function CourseCard({ course }: { course: PublicCourse }) {
         <Row label="학점/시수" value={hoursLabel(course)} />
         <Row label="담당교원" value={ci.professor_name} />
         <Row label="연계 모델" value={course.pedagogy.linkage_models.join(", ")} />
-        <Row label="디지털 배지" value={ap.badge.name_ko} />
+        {FEATURES.digitalBadge && <Row label="디지털 배지" value={ap.badge.name_ko} />}
       </dl>
 
       <div className="mt-auto flex flex-wrap gap-x-2 gap-y-1 pt-4">

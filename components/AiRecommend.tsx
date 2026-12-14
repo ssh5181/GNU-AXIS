@@ -4,12 +4,18 @@ import { useRef, useState } from "react";
 import type { PublicCourse } from "@/types/course";
 import { keywordSearch } from "@/lib/keywordSearch";
 import { MAX_QUERY_LENGTH } from "@/lib/recommendCore";
+import { buildReasonTags, type ReasonInput, type ReasonTag } from "@/lib/reasons";
+import type { Level } from "@/lib/diagnosis";
 
 export interface AiResult {
   query: string;
   courses: PublicCourse[];
-  /** ai: Gemini 추천 / keyword: AI 실패로 키워드 검색 전환 */
-  source: "ai" | "keyword";
+  /** 교과목 ID → 추천 이유 태그 (문구는 모두 교과목 데이터에서 만든 것) */
+  tags: Record<string, ReasonTag[]>;
+  /** ai: Gemini 추천 / keyword: AI 실패로 키워드 검색 전환 / diagnosis: 30초 자가진단 */
+  source: "ai" | "keyword" | "diagnosis";
+  /** 자가진단으로 추정한 역량 수준 */
+  level?: Level;
 }
 
 /** 예시 프롬프트 (누르면 입력창에 채워짐). 디지털 배지는 아직 운영 전이라 언급하지 않는다. */
@@ -56,13 +62,25 @@ export default function AiRecommend({
         signal: ctrl.signal,
       });
       if (!res.ok) throw new Error(String(res.status));
-      const { ids } = (await res.json()) as { ids?: unknown };
-      if (!Array.isArray(ids)) throw new Error("bad response");
+      const { items } = (await res.json()) as { items?: unknown };
+      if (!Array.isArray(items)) throw new Error("bad response");
       const byId = new Map(courses.map((c) => [c.id, c]));
-      const picked = ids.flatMap((id) => (typeof id === "string" && byId.has(id) ? [byId.get(id)!] : []));
-      onResult({ query: q, courses: picked, source: "ai" });
+      const picked: PublicCourse[] = [];
+      const tags: Record<string, ReasonTag[]> = {};
+      for (const it of items as Array<Partial<ReasonInput> & { id?: unknown }>) {
+        const course = typeof it?.id === "string" ? byId.get(it.id) : undefined;
+        if (!course || tags[course.id]) continue;
+        picked.push(course);
+        // 서버가 검증한 근거라도, 표시 직전에 이 브라우저의 교과목 데이터로 한 번 더 확인해 태그를 만든다
+        tags[course.id] = buildReasonTags(course, {
+          codes: Array.isArray(it.codes) ? it.codes.filter((c) => typeof c === "string") : [],
+          aixType: typeof it.aixType === "string" ? it.aixType : undefined,
+          keywords: Array.isArray(it.keywords) ? it.keywords.filter((k) => typeof k === "string") : [],
+        });
+      }
+      onResult({ query: q, courses: picked, tags, source: "ai" });
     } catch {
-      onResult({ query: q, courses: keywordSearch(courses, q), source: "keyword" });
+      onResult({ query: q, courses: keywordSearch(courses, q), tags: {}, source: "keyword" });
     } finally {
       clearTimeout(timer);
       if (reqRef.current === ctrl) setLoading(false);

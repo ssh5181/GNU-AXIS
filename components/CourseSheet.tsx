@@ -1,6 +1,7 @@
 import type { PublicCourse } from "@/types/course";
 import { hoursLabel, semesterLabel, workflowSteps } from "@/lib/courseUtils";
 import { AixTypeTag, LevelMeter, StatusTag } from "./Tags";
+import { FEATURES } from "@/lib/site";
 
 /**
  * A4 인쇄용 교과목 상세 시트 (교과목당 1~2페이지).
@@ -155,7 +156,8 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
       </section>
 
       {/* 배지 + 로드맵 */}
-      <section className="mt-3 grid grid-cols-2 gap-3 break-inside-avoid">
+      <section className={`mt-3 grid gap-3 break-inside-avoid ${FEATURES.digitalBadge ? "grid-cols-2" : "grid-cols-1"}`}>
+        {FEATURES.digitalBadge && (
         <div className="rounded-lg border-2 border-gnu-gold bg-gnu-gold/10 p-2.5">
           <p className="text-[8pt] font-semibold text-gnu-gold">DIGITAL BADGE</p>
           <p className="text-[11pt] font-bold text-gnu-grey">{ap.badge.name_ko}</p>
@@ -163,6 +165,7 @@ export default function CourseSheet({ course, index }: { course: PublicCourse; i
           <p className="mt-1">{ap.badge.description}</p>
           <BulletList items={ap.badge.criteria} className="mt-1" />
         </div>
+        )}
         <Box title="교육과정 이수 체계">
           <Roadmap label="선수" items={rm.prereq_courses} />
           <Roadmap label="병행" items={rm.parallel_courses} />

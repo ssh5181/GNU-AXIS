@@ -14,7 +14,7 @@ const globalHour = new RateLimiter({ max: 400, windowMs: 60 * 60_000 }, 1);
 
 /**
  * POST /api/recommend  { query: string }
- * → 200 { ids: string[] }  공개 교과목 ID만 (잘 맞는 순)
+ * → 200 { items: { id, codes, aixType?, keywords? }[] }  공개 교과목 ID와 검증된 근거 코드 (잘 맞는 순)
  * → 4xx/5xx { error }       화면은 이때 키워드 검색으로 전환한다.
  */
 export async function POST(req: Request) {
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   const courses = await getPublishedCourses();
   const cached = cachedRecommendation(courses, query);
-  if (cached) return NextResponse.json({ ids: cached });
+  if (cached) return NextResponse.json({ items: cached });
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
   for (const [limiter, key] of [
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    return NextResponse.json({ ids: await recommendCourses(courses, query) });
+    return NextResponse.json({ items: await recommendCourses(courses, query) });
   } catch (e) {
     console.error("[recommend] 실패:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "AI 추천을 불러오지 못했습니다." }, { status: 502 });
