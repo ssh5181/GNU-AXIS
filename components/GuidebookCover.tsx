@@ -46,10 +46,7 @@ export default function GuidebookCover({ total, colleges }: { total: number; col
         </ul>
       </div>
 
-      <p className="cover-bubble absolute bottom-[84mm] left-[16mm] rounded-[4mm] bg-white px-[4mm] py-[2.5mm] text-[10pt] font-bold text-gnu-grey">
-        어떤 AI 수업 들을지 같이 찾아봐요!
-      </p>
-      <Jinu pose={JINU.duo} eager className="absolute bottom-[36mm] right-[6mm] w-[84mm]" />
+      <Jinu pose={JINU.duo} eager className="absolute bottom-[34mm] right-[12mm] w-[64mm]" />
 
       <dl className="absolute inset-x-[16mm] bottom-[14mm] grid grid-cols-3 gap-[4mm] border-t border-white/40 pt-[5mm] text-[9.5pt]">
         <div>

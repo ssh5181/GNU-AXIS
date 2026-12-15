@@ -121,16 +121,6 @@
   .guidebook-cover {
     background: radial-gradient(120% 80% at 85% 10%, #25c3f0 0%, #009edb 35%, #0a5d9c 75%, #06315a 100%);
   }
-  .cover-bubble::after {
-    content: "";
-    position: absolute;
-    right: -1.8mm;
-    top: 50%;
-    margin-top: -1.5mm;
-    border: 1.5mm solid transparent;
-    border-left: 2mm solid #fff;
-    border-right: 0;
-  }
   .back-cover {
     height: 266mm;
   }
