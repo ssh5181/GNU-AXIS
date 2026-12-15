@@ -1,8 +1,9 @@
 import type { PublicCourse } from "@/types/course";
-import { SITE } from "@/lib/site";
 import { courseStats, sortForGuidebook, statusShort } from "@/lib/courseUtils";
 import CourseSheet from "./CourseSheet";
-import { GNULogo } from "./GNULogo";
+import GuidebookCover, { GuidebookBackCover } from "./GuidebookCover";
+import Jinu from "./Jinu";
+import { collegeJinu } from "@/lib/jinu";
 import AxisPrintPage from "./AxisPrintPage";
 
 /** 인쇄 전용 DOM: 표지 → AXIS 교육체계 → 단과대학별 목차 → 교과목별 상세 시트. 화면에서는 숨김. */
@@ -20,36 +21,7 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
   return (
     <div className="print-only hidden print:block">
       {/* 1. 표지 */}
-      <section className="cover break-after-page flex flex-col justify-between bg-gnu-blue p-[18mm] text-white">
-        <div>
-          {/* 색 면 위: 흰색 고정 엠블럼 (인쇄는 테마 대응 버전을 쓰지 않는다) */}
-          <GNULogo variant="emblem-c" tone="white" className="mb-4 h-[18mm] w-[18mm]" />
-          <p className="text-[12pt] tracking-widest text-white/80">{SITE.university}</p>
-          <p className="mt-1 text-[11pt] font-semibold text-white">{SITE.name}</p>
-        </div>
-        <div>
-          <h1 className="text-[34pt] font-extrabold leading-tight">
-            AI-X 교과목
-            <br />
-            가이드북
-          </h1>
-          <p className="mt-4 text-[12pt] text-white/85">전공과 AI를 잇는 교과목 안내서</p>
-        </div>
-        <dl className="grid grid-cols-3 gap-4 border-t border-white/40 pt-6 text-[10pt]">
-          <div>
-            <dt className="text-white/75">발행 학기</dt>
-            <dd className="mt-1 text-[14pt] font-bold">{SITE.edition}</dd>
-          </div>
-          <div>
-            <dt className="text-white/75">수록 교과목</dt>
-            <dd className="mt-1 text-[14pt] font-bold">{stats.total}개</dd>
-          </div>
-          <div>
-            <dt className="text-white/75">참여 단과대학</dt>
-            <dd className="mt-1 text-[14pt] font-bold">{stats.colleges}개</dd>
-          </div>
-        </dl>
-      </section>
+      <GuidebookCover total={stats.total} colleges={stats.colleges} />
 
       {/* 2. AXIS 교육체계 소개 */}
       <AxisPrintPage />
@@ -58,9 +30,15 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
       <section className="break-after-page text-[10pt] text-gnu-grey">
         <h2 className="border-b-2 border-gnu-blue pb-2 text-[18pt] font-extrabold text-gnu-blue">목차</h2>
         {filtered && <p className="mt-2 text-[8.5pt] text-gnu-grey/70">※ 웹앱에서 선택한 필터 조건에 해당하는 교과목만 수록했습니다.</p>}
-        {Array.from(byCollege.entries()).map(([college, list]) => (
+        {Array.from(byCollege.entries()).map(([college, list]) => {
+          const jinu = collegeJinu(college);
+          return (
           <div key={college} className="mt-4 break-inside-avoid">
-            <h3 className="mb-1 text-[11pt] font-bold text-gnu-blue">{college}</h3>
+            {/* 단과대학 머리말: 매뉴얼의 단과대학별 지누 응용동작 (없는 대학은 글자만) */}
+            <h3 className="mb-1 flex items-end gap-[2mm] text-[11pt] font-bold text-gnu-blue">
+              {jinu && <Jinu pose={jinu} eager className="h-[12mm] w-auto" />}
+              {college}
+            </h3>
             <table className="sheet-table">
               <thead>
                 <tr>
@@ -84,13 +62,17 @@ export default function PrintGuidebook({ courses, filtered }: { courses: PublicC
               </tbody>
             </table>
           </div>
-        ))}
+          );
+        })}
       </section>
 
       {/* 4. 교과목별 상세 시트 */}
       {sorted.map((c, i) => (
         <CourseSheet key={c.id} course={c} index={i} />
       ))}
+
+      {/* 5. 마지막 쪽 */}
+      <GuidebookBackCover />
     </div>
   );
 }
