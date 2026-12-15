@@ -117,6 +117,14 @@
     border-radius: 4mm;
   }
 
+  /* 표지 시안 A: GNU 블루 그라데이션 (#009edb 기준) */
+  .guidebook-cover {
+    background: radial-gradient(120% 80% at 85% 10%, #25c3f0 0%, #009edb 35%, #0a5d9c 75%, #06315a 100%);
+  }
+  .back-cover {
+    height: 266mm;
+  }
+
   /* 단독 인쇄(상세 페이지)에서는 첫 시트 앞 빈 페이지 방지 */
   .print-solo .sheet {
     break-before: auto;
@@ -159,4 +167,38 @@
   [data-tilt-on] {
     will-change: transform;
   }
+}
+
+/* ───────────────── 지누 캐릭터 (lib/jinu.ts) ─────────────────
+ * 매뉴얼 규정: 형태·색 변형 금지 → 위치 이동(transform)만 쓰고 filter·비율 변형은 하지 않는다.
+ * 움직임은 '추천 중' 한 곳뿐이고, 동작 줄이기 설정이면 멈춘다. */
+.jinu-bubble::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  margin-top: -6px;
+  border: 6px solid transparent;
+  border-left-color: #fff;
+  border-right: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jinu-bob {
+    animation: jinu-bob 1.2s ease-in-out infinite;
+  }
+  .jinu-dots::after {
+    content: "";
+    animation: jinu-dots 1.2s steps(4) infinite;
+  }
+}
+@keyframes jinu-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes jinu-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
 }

@@ -30,6 +30,8 @@ import AiRecommend, { type AiResult } from "./AiRecommend";
 import SelfDiagnosis from "./SelfDiagnosis";
 import { LEVEL_NAME } from "@/lib/reasons";
 import { LEVEL_DESCRIPTION } from "@/lib/diagnosis";
+import Jinu from "./Jinu";
+import { JINU } from "@/lib/jinu";
 
 const SOURCE_LABEL: Record<AiResult["source"], string> = {
   ai: "AI 추천",
@@ -73,6 +75,14 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
                 </span>
               </p>
               <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 국립대학육성사업 공식 로고 원본 SVG */}
+                <img
+                  src="/assets/nudp-signature-white-ko.svg"
+                  alt="국립대학육성사업"
+                  width={323}
+                  height={49}
+                  className="mr-2 hidden h-6 w-auto lg:block"
+                />
                 <PrintButton label="A4 가이드북 인쇄" />
                 <Link
                   href="/admin"
@@ -90,6 +100,13 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               <Stat label="누적 교과목" value={stats.total} />
               <Stat label="참여 단과대학" value={stats.colleges} />
               {FEATURES.digitalBadge && <Stat label="디지털 배지 연계" value={stats.badges} />}
+            </div>
+            {/* 안내자 지누: 넓은 화면에서만, 글자와 겹치지 않는 오른쪽 아래 */}
+            <div className="pointer-events-none absolute bottom-3 right-5 hidden md:block" aria-hidden>
+              <p className="jinu-bubble absolute -left-40 top-6 w-max rounded-2xl bg-white px-3 py-1.5 text-sm font-bold text-gnu-grey shadow-lg">
+                AI 수업, 같이 찾아봐요!
+              </p>
+              <Jinu pose={JINU.duo} eager className="h-44 w-auto lg:h-52" />
             </div>
           </div>
         </header>
@@ -180,15 +197,21 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
               ))}
             </section>
           ) : result ? (
-            <p className="mt-16 text-center text-ui-ink-muted">
+            <EmptyState>
               딱 맞는 교과목을 찾지 못했어요. {tab === "ai" ? "조금 다르게 적어 보거나" : "답을 바꿔 보거나"}{" "}
               <button type="button" onClick={() => setTab("manual")} className="font-medium text-gnu-blue hover:underline">
                 직접 찾기
               </button>
               에서 조건을 골라 보세요.
-            </p>
+            </EmptyState>
           ) : (
-            <p className="mt-16 text-center text-ui-ink-muted">조건에 맞는 교과목이 없습니다.</p>
+            <EmptyState>
+              조건에 맞는 교과목이 없어요.{" "}
+              <button type="button" onClick={reset} className="font-medium text-gnu-blue hover:underline">
+                필터 초기화
+              </button>
+              로 전체 목록을 다시 볼 수 있어요.
+            </EmptyState>
           )}
         </main>
       </div>
@@ -196,6 +219,16 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
       <TiltEffects />
       <PrintGuidebook courses={shown.length ? shown : sorted} filtered={isSubset && shown.length > 0} />
     </>
+  );
+}
+
+/** 결과 없음: 돋보기 든 지누가 다른 방법을 안내 */
+function EmptyState({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-12 flex flex-col items-center text-center">
+      <Jinu pose={JINU.search} className="h-32 w-auto" />
+      <p className="mt-4 max-w-md text-ui-ink-muted">{children}</p>
+    </div>
   );
 }
 

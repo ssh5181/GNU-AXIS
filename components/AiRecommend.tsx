@@ -6,6 +6,8 @@ import { keywordSearch } from "@/lib/keywordSearch";
 import { MAX_QUERY_LENGTH } from "@/lib/recommendCore";
 import { buildReasonTags, type ReasonInput, type ReasonTag } from "@/lib/reasons";
 import type { Level } from "@/lib/diagnosis";
+import Jinu from "./Jinu";
+import { JINU } from "@/lib/jinu";
 
 export interface AiResult {
   query: string;
@@ -94,10 +96,15 @@ export default function AiRecommend({
 
   return (
     <div>
-      <h2 className="text-xl font-extrabold text-ui-ink sm:text-2xl">어떤 AI-X 교과목을 찾으시나요?</h2>
-      <p className="mt-1 text-sm text-ui-ink-muted">
-        학과, AI를 써 본 경험, 듣고 싶은 수업을 편하게 적어 주세요. 가이드에 수록된 교과목 안에서만 골라 드려요.
-      </p>
+      <div className="flex items-center gap-4">
+        <Jinu pose={JINU.ai} className="hidden h-16 w-auto shrink-0 sm:block" />
+        <div>
+          <h2 className="text-xl font-extrabold text-ui-ink sm:text-2xl">어떤 AI-X 교과목을 찾으시나요?</h2>
+          <p className="mt-1 text-sm text-ui-ink-muted">
+            학과, AI를 써 본 경험, 듣고 싶은 수업을 편하게 적어 주세요. 가이드에 수록된 교과목 안에서만 골라 드려요.
+          </p>
+        </div>
+      </div>
 
       <form
         className="mt-4 flex items-end gap-2 rounded-2xl border border-ui-line bg-ui-bg p-2 focus-within:border-gnu-blue focus-within:ring-2 focus-within:ring-gnu-blue/20"
@@ -146,6 +153,14 @@ export default function AiRecommend({
           </button>
         ))}
       </div>
+      {loading && (
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-gnu-blue/10 px-4 py-3" aria-hidden>
+          <Jinu pose={JINU.study} eager className="jinu-bob h-14 w-auto shrink-0" />
+          <p className="text-sm font-semibold text-ui-ink">
+            지누가 수록 교과목 가운데에서 골라 보고 있어요<span className="jinu-dots" />
+          </p>
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {loading ? "추천 교과목을 찾는 중입니다." : ""}
       </p>
