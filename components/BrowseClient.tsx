@@ -69,9 +69,12 @@ export default function BrowseClient({ courses }: { courses: PublicCourse[] }) {
             <nav className="flex items-center justify-between">
               <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white/85">
                 <GNULogo variant="emblem-c" tone="white" className="h-9 w-9" />
-                {SITE.university}{" "}
-                <span className="rounded bg-gnu-gold px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
-                  {SITE.name}
+                {/* 폭 390px 미만 휴대폰에서는 배지를 학교명 아래로 내려 오른쪽 버튼과 겹치지 않게 한다 */}
+                <span className="flex items-center gap-2 whitespace-nowrap max-[389px]:flex-col max-[389px]:items-start max-[389px]:gap-0.5">
+                  <span className="max-[389px]:leading-tight">{SITE.university}</span>{" "}
+                  <span className="rounded bg-gnu-gold px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+                    {SITE.name}
+                  </span>
                 </span>
               </p>
               <div className="flex items-center gap-2">
