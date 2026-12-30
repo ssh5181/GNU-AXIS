@@ -11,6 +11,13 @@ export class RateLimiter {
   private hits = new Map<string, { count: number; reset: number }>();
   constructor(private readonly limit: Limit, private readonly maxKeys = 5000) {}
 
+  /** 세지 않고, 한도에 걸렸는지만 확인한다 (실패 횟수만 세고 싶을 때). */
+  peek(key: string, now = Date.now()): { ok: boolean; retryAfterSec: number } {
+    const e = this.hits.get(key);
+    if (!e || e.reset <= now || e.count < this.limit.max) return { ok: true, retryAfterSec: 0 };
+    return { ok: false, retryAfterSec: Math.ceil((e.reset - now) / 1000) };
+  }
+
   /** 허용되면 true를 돌려주고 1회 센다. */
   take(key: string, now = Date.now()): { ok: boolean; retryAfterSec: number } {
     let e = this.hits.get(key);

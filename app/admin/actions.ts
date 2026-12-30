@@ -2,21 +2,33 @@
 
 import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { CourseData } from "@/types/course";
 import { checkPassword, endAdminSession, requireAdmin, startAdminSession } from "@/lib/adminAuth";
 import { deleteCourse, getAdminCourse, setPublished, updateCourse } from "@/lib/adminCourses";
 import { COURSES_TAG } from "@/lib/courses";
 import { normalizeCourseData, publishBlockers } from "@/lib/normalize";
+import { RateLimiter } from "@/lib/rateLimit";
 import { adminDb, REPORTS_BUCKET } from "@/lib/supabase";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 const toError = (e: unknown): ActionResult => ({ ok: false, error: (e as Error).message || "알 수 없는 오류" });
 
+// 로그인 "실패"만 센다. 서버 인스턴스마다 따로 세므로 완전한 전역 제한은 아니다.
+const loginFailures = new RateLimiter({ max: 5, windowMs: 10 * 60_000 });
+
 export async function login(_prev: string | null, formData: FormData): Promise<string | null> {
   const pw = String(formData.get("password") ?? "");
-  if (!checkPassword(pw)) return "비밀번호가 올바르지 않습니다.";
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  const gate = loginFailures.peek(ip);
+  if (!gate.ok) return `로그인에 여러 번 실패했습니다. ${Math.ceil(gate.retryAfterSec / 60)}분 뒤에 다시 시도해 주세요.`;
+  if (!checkPassword(pw)) {
+    loginFailures.take(ip);
+    return "비밀번호가 올바르지 않습니다.";
+  }
   await startAdminSession();
   redirect("/admin");
 }
